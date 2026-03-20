@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UCaaS MSRP Calculator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f4;
+      --bg-tertiary: #f0efed;
+      --text: #1a1a18;
+      --text-secondary: #5f5e5a;
+      --text-tertiary: #888780;
+      --border: rgba(0,0,0,0.12);
+      --border-mid: rgba(0,0,0,0.20);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --info-bg: #e6f1fb;
+      --info-text: #185fa5;
+      --info-border: rgba(24,95,165,0.35);
+      --success-text: #0f6e56;
+      --warn-bg: #faeeda;
+      --warn-text: #854f0b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg-secondary: #252523;
+        --bg-tertiary: #2c2c2a;
+        --text: #f0efed;
+        --text-secondary: #b4b2a9;
+        --text-tertiary: #888780;
+        --border: rgba(255,255,255,0.10);
+        --border-mid: rgba(255,255,255,0.18);
+        --info-bg: #0c3358;
+        --info-text: #85b7eb;
+        --info-border: rgba(133,183,235,0.30);
+        --success-text: #5dcaa5;
+        --warn-bg: #3d2a0a;
+        --warn-text: #fac775;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .page-header {
+      background: var(--bg);
+      border-bottom: 0.5px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+    .page-header h1 {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .page-header p {
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 10px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.25rem;
+    }
+    .control-block label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .control-block input[type=number],
+    .control-block select {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 14px;
+      border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    .control-block input[type=number]:focus,
+    .control-block select:focus {
+      border-color: var(--info-text);
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .tog {
+      padding: 6px 16px;
+      font-size: 13px;
+      border: 0.5px solid var(--border-mid);
+      border-radius: 20px;
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--text-secondary);
+      transition: all .15s;
+    }
+    .tog:hover { background: var(--bg-secondary); }
+    .tog.active {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border-color: var(--info-border);
+    }
+
+    .sum-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .metric {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .metric .mlabel {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .metric .mval {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .metric .msub {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .table-toolbar select {
+      padding: 6px 10px;
+      font-size: 13px;
+      border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .matrix th {
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-bottom: 0.5px solid var(--border);
+      white-space: nowrap;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+    }
+    .matrix td {
+      padding: 8px 10px;
+      border-bottom: 0.5px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+    .matrix tbody tr:last-child td { border-bottom: none; }
+    .matrix tbody tr:hover td { background: var(--bg-secondary); }
+
+    .provider-name {
+      font-weight: 500;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .plan-name {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      padding-left: 15px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tier-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .t-entry { background: #e1f5ee; color: #0f6e56; }
+    .t-mid   { background: #e6f1fb; color: #185fa5; }
+    .t-pro   { background: #eeedfe; color: #534ab7; }
+    .t-ent   { background: #faeeda; color: #854f0b; }
+    @media (prefers-color-scheme: dark) {
+      .t-entry { background: #04342c; color: #5dcaa5; }
+      .t-mid   { background: #042c53; color: #85b7eb; }
+      .t-pro   { background: #26215c; color: #afa9ec; }
+      .t-ent   { background: #412402; color: #fac775; }
+    }
+
+    .price-cell { font-weight: 500; white-space: nowrap; }
+    .total-cell { font-weight: 500; }
+
+    .badge-sm {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+    .badge-intl { background: #faece7; color: #993c1d; }
+    .badge-ca   { background: #faeeda; color: #854f0b; }
+    @media (prefers-color-scheme: dark) {
+      .badge-intl { background: #4a1b0c; color: #f0997b; }
+      .badge-ca   { background: #412402; color: #fac775; }
+    }
+
+    a.src-link {
+      font-size: 11px;
+      color: var(--info-text);
+      text-decoration: none;
+      border-bottom: 0.5px solid var(--info-border);
+      white-space: nowrap;
+    }
+    a.src-link:hover { opacity: .75; }
+
+    .inclusions-cell {
+      font-size: 12px;
+      color: var(--text-secondary);
+      max-width: 240px;
+      line-height: 1.5;
+    }
+
+    .warning-bar {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-radius: var(--radius-md);
+      padding: 9px 13px;
+      font-size: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .disclaimer {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      line-height: 1.6;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 0.5px solid var(--border);
+    }
+    .disclaimer p { margin-bottom: 6px; }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .links-group strong {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .links-group a {
+      font-size: 12px;
+      color: var(--info-text);
+      text-decoration: none;
+      margin-right: 12px;
+      white-space: nowrap;
+    }
+    .links-group a:hover { text-decoration: underline; }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-tertiary);
+      padding: 2.5rem;
+      font-size: 13px;
+    }
+
+    .updated-tag {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-left: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 1rem; }
+      .page-header { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>UCaaS MSRP Calculator <span class="updated-tag">Updated March 2026</span></h1>
+  <p>Compare calling plan pricing across Microsoft Teams, RingCentral, Cisco Webex, 8x8, Zoom Phone, and Dialpad</p>
+</div>
+
+<div class="container">
+
+  <div class="warning-bar">
+    MSRP estimates only — USD per user/month. All figures reflect annual billing unless toggled. Prices sourced from publicly available provider documentation as of March 2026. Actual pricing may vary.
+  </div>
+
+  <!-- Config card -->
+  <div class="card">
+    <div class="section-label">Configuration</div>
+    <div class="controls-grid">
+      <div class="control-block">
+        <label>Named users (standard seats)</label>
+        <input type="number" id="users" value="50" min="1" max="10000" oninput="calc()">
+      </div>
+      <div class="control-block">
+        <label>Common area phones / rooms</label>
+        <input type="number" id="ca" value="5" min="0" max="1000" oninput="calc()">
+      </div>
+      <div class="control-block">
+        <label>Billing cycle</label>
+        <select id="billing" onchange="calc()">
+          <option value="annual">Annual (best pricing)</option>
+          <option value="monthly">Month-to-month</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <div class="section-label">Calling scope</div>
+      <div class="toggle-row">
+        <button class="tog active" id="tog-dom" onclick="setScope('domestic')">Domestic only</button>
+        <button class="tog" id="tog-int" onclick="setScope('international')">+ International dialing</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Filter by tier</div>
+      <div class="toggle-row" style="margin-bottom:0">
+        <button class="tog active" id="tog-all" onclick="setTier('all')">All tiers</button>
+        <button class="tog" id="tog-entry" onclick="setTier('entry')">Entry</button>
+        <button class="tog" id="tog-mid" onclick="setTier('mid')">Mid</button>
+        <button class="tog" id="tog-pro" onclick="setTier('pro')">Pro</button>
+        <button class="tog" id="tog-enterprise" onclick="setTier('enterprise')">Enterprise</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary metrics -->
+  <div class="sum-grid" id="summaryGrid"></div>
+
+  <!-- Matrix card -->
+  <div class="card">
+    <div class="table-toolbar">
+      <div class="section-label" style="margin-bottom:0">Pricing matrix</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:12px;color:var(--text-secondary)">Sort by:</span>
+        <select id="sortBy" onchange="renderTable()">
+          <option value="provider">Provider</option>
+          <option value="price_asc">Monthly total (low → high)</option>
+          <option value="price_desc">Monthly total (high → low)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th style="min-width:170px">Provider / Plan</th>
+            <th>Tier</th>
+            <th>User MSRP</th>
+            <th>Common area</th>
+            <th>Intl. add-on</th>
+            <th>Monthly total</th>
+            <th>Annual total</th>
+            <th style="min-width:200px">Key inclusions</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="disclaimer">
+      <p>* <strong>Microsoft Teams Phone</strong> requires a base Microsoft 365 subscription (Business Basic $6/user/mo or higher) — not included in these figures. Teams Phone Standard has no PSTN minutes; pair with a Calling Plan or Operator Connect. Common area phones require a Teams Shared Devices license (~$2.50/user/mo) plus Phone Standard.</p>
+      <p>* <strong>RingCentral, 8x8, Zoom Phone, Cisco Webex, and Dialpad</strong> include PSTN calling in their base plans. Common area estimates use the same per-user rate as a proxy — actual CA licensing varies by provider.</p>
+      <p>* International calling estimates reflect the lowest available add-on or plan upgrade. Per-minute rates vary by destination. Request formal quotes for specific country requirements.</p>
+      <p>* Volume discounts (typically 10–35%) are available at 100+ users on most platforms. Month-to-month rates are approximately 20–33% higher than annual.</p>
+    </div>
+  </div>
+
+  <!-- Source links card -->
+  <div class="card">
+    <div class="section-label">Official pricing pages &amp; rate tables</div>
+    <div class="links-grid">
+      <div class="links-group">
+        <strong>Microsoft Teams</strong>
+        <a href="https://www.microsoft.com/en-us/microsoft-teams/microsoft-teams-phone" target="_blank" rel="noopener">Teams Phone pricing</a>
+        <a href="https://learn.microsoft.com/en-us/microsoftteams/calling-plans-for-office-365" target="_blank" rel="noopener">Calling Plans docs</a>
+        <a href="https://www.microsoft.com/en-us/microsoft-365/business/compare-all-plans" target="_blank" rel="noopener">M365 base plans</a>
+      </div>
+      <div class="links-group">
+        <strong>RingCentral</strong>
+        <a href="https://www.ringcentral.com/office/plansandpricing.html" target="_blank" rel="noopener">RingEX plans &amp; pricing</a>
+        <a href="https://www.ringcentral.com/international-calling.html" target="_blank" rel="noopener">International calling rates</a>
+      </div>
+      <div class="links-group">
+        <strong>Cisco Webex</strong>
+        <a href="https://pricing.webex.com/" target="_blank" rel="noopener">Webex pricing page</a>
+        <a href="https://www.webex.com/calling.html" target="_blank" rel="noopener">Webex Calling overview</a>
+      </div>
+      <div class="links-group">
+        <strong>8x8</strong>
+        <a href="https://www.8x8.com/products/plans-and-pricing" target="_blank" rel="noopener">8x8 plans &amp; pricing</a>
+        <a href="https://www.8x8.com/international-calling" target="_blank" rel="noopener">International calling</a>
+      </div>
+      <div class="links-group">
+        <strong>Zoom Phone</strong>
+        <a href="https://zoom.us/pricing/zoom-phone" target="_blank" rel="noopener">Zoom Phone pricing</a>
+        <a href="https://explore.zoom.us/en/international-calling/" target="_blank" rel="noopener">International rates</a>
+      </div>
+      <div class="links-group">
+        <strong>Dialpad</strong>
+        <a href="https://www.dialpad.com/pricing/" target="_blank" rel="noopener">Dialpad pricing</a>
+        <a href="https://www.dialpad.com/features/international-calling/" target="_blank" rel="noopener">International calling</a>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+const PLANS = [
+  {
+    provider: 'Microsoft Teams', dot: '#185FA5',
+    plans: [
+      {
+        name: 'Teams Phone Standard (no PSTN)', tier: 'entry',
+        dom: { user: 10, ca: 2.50, intlAdd: 0 },
+        mon: { user: 12, ca: 3.00, intlAdd: 0 },
+        inclusions: 'PBX features, voicemail, call transfer. No calling minutes. Requires M365 base + Calling Plan or Operator Connect.',
+        src: 'https://www.microsoft.com/en-us/microsoft-teams/microsoft-teams-phone', srcLabel: 'Microsoft.com'
+      },
+      {
+        name: 'Teams Phone + Domestic Calling Plan', tier: 'mid',
+        dom: { user: 23, ca: 2.50, intlAdd: 0 },
+        mon: { user: 28, ca: 3.00, intlAdd: 0 },
+        inclusions: 'Phone Standard ($10) + Calling Plan ($13/US). 3,000 domestic minutes pooled. Requires M365 base subscription.',
+        src: 'https://learn.microsoft.com/en-us/microsoftteams/calling-plans-for-office-365', srcLabel: 'Microsoft Learn'
+      },
+      {
+        name: 'Teams Phone + Domestic & Intl Calling', tier: 'pro',
+        dom: { user: 44, ca: 2.50, intlAdd: 0 },
+        mon: { user: 53, ca: 3.00, intlAdd: 0 },
+        inclusions: 'Phone Standard + Domestic+Intl Plan ($34). 3,000 domestic + 600 intl minutes. Requires M365 base subscription.',
+        src: 'https://learn.microsoft.com/en-us/microsoftteams/calling-plans-for-office-365', srcLabel: 'Microsoft Learn'
+      },
+      {
+        name: 'Teams Phone (M365 E5 bundle)', tier: 'enterprise',
+        dom: { user: 57, ca: 2.50, intlAdd: 17 },
+        mon: { user: 68, ca: 3.00, intlAdd: 20 },
+        inclusions: 'M365 E5 includes Teams Phone Standard. Add Calling Plan for PSTN. Full compliance, eDiscovery, Power BI, Copilot-ready.',
+        src: 'https://www.microsoft.com/en-us/microsoft-365/enterprise/compare-office-365-plans', srcLabel: 'Microsoft.com'
+      }
+    ]
+  },
+  {
+    provider: 'RingCentral (RingEX)', dot: '#FF8200',
+    plans: [
+      {
+        name: 'RingEX Core', tier: 'entry',
+        dom: { user: 20, ca: 20, intlAdd: 0 },
+        mon: { user: 30, ca: 30, intlAdd: 0 },
+        inclusions: 'Unlimited US/Canada calling, voicemail-to-text, auto-attendant, SMS (25/user/mo), video (100 participants), Google/M365 integration.',
+        src: 'https://www.ringcentral.com/office/plansandpricing.html', srcLabel: 'RingCentral.com'
+      },
+      {
+        name: 'RingEX Advanced', tier: 'mid',
+        dom: { user: 25, ca: 25, intlAdd: 0 },
+        mon: { user: 35, ca: 35, intlAdd: 0 },
+        inclusions: 'Core + auto call recording, call monitoring (barge/whisper), multi-site management, Salesforce/Zendesk/300+ integrations, internet fax.',
+        src: 'https://www.ringcentral.com/office/plansandpricing.html', srcLabel: 'RingCentral.com'
+      },
+      {
+        name: 'RingEX Ultra', tier: 'pro',
+        dom: { user: 35, ca: 35, intlAdd: 10 },
+        mon: { user: 45, ca: 45, intlAdd: 12 },
+        inclusions: 'Advanced + unlimited HD video, unlimited file/recording storage, customizable analytics, device analytics and alerts.',
+        src: 'https://www.ringcentral.com/office/plansandpricing.html', srcLabel: 'RingCentral.com'
+      },
+      {
+        name: 'RingCX Contact Center', tier: 'enterprise',
+        dom: { user: 65, ca: 65, intlAdd: 15 },
+        mon: { user: 78, ca: 78, intlAdd: 18 },
+        inclusions: 'AI contact center, skills-based routing, automated AI summaries, speech analytics, digital channels (chat/email/social).',
+        src: 'https://www.ringcentral.com/contact-center.html', srcLabel: 'RingCentral.com'
+      }
+    ]
+  },
+  {
+    provider: 'Cisco Webex', dot: '#00BCEB',
+    plans: [
+      {
+        name: 'Webex Call (standalone)', tier: 'entry',
+        dom: { user: 17, ca: 17, intlAdd: 0 },
+        mon: { user: 20, ca: 20, intlAdd: 0 },
+        inclusions: 'Cloud phone number, unlimited domestic calling, call waiting/hold/transfer/forward, visual voicemail, Webex app.',
+        src: 'https://pricing.webex.com/', srcLabel: 'pricing.webex.com'
+      },
+      {
+        name: 'Webex Suite (Meet + Call)', tier: 'mid',
+        dom: { user: 25, ca: 25, intlAdd: 0 },
+        mon: { user: 30, ca: 30, intlAdd: 0 },
+        inclusions: 'Webex Call + HD meetings (200 participants), AI transcription, noise removal, real-time translation, whiteboard, team messaging.',
+        src: 'https://pricing.webex.com/', srcLabel: 'pricing.webex.com'
+      },
+      {
+        name: 'Webex Suite + Intl Calling', tier: 'pro',
+        dom: { user: 25, ca: 25, intlAdd: 8 },
+        mon: { user: 30, ca: 30, intlAdd: 10 },
+        inclusions: 'Webex Suite + international calling add-on. Per-minute billing outside included countries. Cisco enterprise-grade security.',
+        src: 'https://pricing.webex.com/', srcLabel: 'pricing.webex.com'
+      },
+      {
+        name: 'Webex Enterprise', tier: 'enterprise',
+        isQuote: true,
+        inclusions: 'Custom. Everything in Suite + unlimited storage, advanced admin controls, dedicated support, compliance packs, custom integrations.',
+        src: 'https://pricing.webex.com/', srcLabel: 'pricing.webex.com'
+      }
+    ]
+  },
+  {
+    provider: '8x8', dot: '#FF6600',
+    plans: [
+      {
+        name: '8x8 Work X2', tier: 'mid',
+        dom: { user: 24, ca: 24, intlAdd: 0 },
+        mon: { user: 28, ca: 28, intlAdd: 0 },
+        inclusions: 'Unlimited calling to 14 countries, video (500 participants), SMS, team chat, Salesforce/Zendesk/NetSuite integration.',
+        src: 'https://www.8x8.com/products/plans-and-pricing', srcLabel: '8x8.com'
+      },
+      {
+        name: '8x8 Work X4', tier: 'pro',
+        dom: { user: 44, ca: 44, intlAdd: 0 },
+        mon: { user: 57, ca: 57, intlAdd: 0 },
+        inclusions: 'X2 + unlimited calling to 48 countries, supervisor analytics, call monitoring (barge/whisper/monitor), receptionist console.',
+        src: 'https://www.8x8.com/products/plans-and-pricing', srcLabel: '8x8.com'
+      },
+      {
+        name: '8x8 Contact Center', tier: 'enterprise',
+        isQuote: true,
+        inclusions: 'Custom. Full omnichannel CCaaS. Workforce management, quality management, speech analytics, AI self-service.',
+        src: 'https://www.8x8.com/products/contact-center', srcLabel: '8x8.com'
+      }
+    ]
+  },
+  {
+    provider: 'Zoom Phone', dot: '#0E72ED',
+    plans: [
+      {
+        name: 'Zoom Phone Metered', tier: 'entry',
+        dom: { user: 10, ca: 10, intlAdd: 0 },
+        mon: { user: 12, ca: 12, intlAdd: 0 },
+        inclusions: 'Pay-per-minute PSTN (~$0.03/min US/CA). Auto-attendant, IVR, voicemail transcription. Best for light outbound callers.',
+        src: 'https://zoom.us/pricing/zoom-phone', srcLabel: 'zoom.us'
+      },
+      {
+        name: 'Zoom Phone Unlimited US/CA', tier: 'mid',
+        dom: { user: 15, ca: 15, intlAdd: 0 },
+        mon: { user: 18, ca: 18, intlAdd: 0 },
+        inclusions: 'Unlimited domestic calling, SMS/MMS, call recording, voicemail transcription, auto-attendant, IVR, hot desking.',
+        src: 'https://zoom.us/pricing/zoom-phone', srcLabel: 'zoom.us'
+      },
+      {
+        name: 'Zoom Phone Global Select', tier: 'pro',
+        dom: { user: 20, ca: 20, intlAdd: 0 },
+        mon: { user: 24, ca: 24, intlAdd: 0 },
+        inclusions: 'Unlimited calling in one selected country/region outside US. Full UCaaS suite. Add-ons available for additional countries.',
+        src: 'https://zoom.us/pricing/zoom-phone', srcLabel: 'zoom.us'
+      },
+      {
+        name: 'Zoom Workplace Business Plus', tier: 'enterprise',
+        dom: { user: 22.49, ca: 22.49, intlAdd: 5 },
+        mon: { user: 27, ca: 27, intlAdd: 6 },
+        inclusions: 'Zoom Phone + Meetings (300 participants) + Team Chat + Whiteboard + AI Companion. Salesforce integration.',
+        src: 'https://zoom.us/pricing', srcLabel: 'zoom.us'
+      }
+    ]
+  },
+  {
+    provider: 'Dialpad', dot: '#7C3AED',
+    plans: [
+      {
+        name: 'Dialpad Connect Standard', tier: 'entry',
+        dom: { user: 15, ca: 15, intlAdd: 0 },
+        mon: { user: 27, ca: 27, intlAdd: 0 },
+        inclusions: 'Unlimited US/Canada calling, AI transcription on all calls, voicemail, SMS, video (10 participants), 1 office location.',
+        src: 'https://www.dialpad.com/pricing/', srcLabel: 'dialpad.com'
+      },
+      {
+        name: 'Dialpad Connect Pro', tier: 'mid',
+        dom: { user: 25, ca: 25, intlAdd: 0 },
+        mon: { user: 35, ca: 35, intlAdd: 0 },
+        inclusions: 'Standard + CRM integrations (Salesforce, HubSpot, Zendesk), 24/7 phone support, international SMS, open API, analytics.',
+        src: 'https://www.dialpad.com/pricing/', srcLabel: 'dialpad.com'
+      },
+      {
+        name: 'Dialpad Connect Enterprise', tier: 'enterprise',
+        isQuote: true,
+        inclusions: 'Custom. 100% uptime SLA, SCIM provisioning, data retention policies, advanced compliance, custom reporting.',
+        src: 'https://www.dialpad.com/pricing/', srcLabel: 'dialpad.com'
+      }
+    ]
+  }
+];
+
+let scope = 'domestic';
+let tierFilter = 'all';
+let tableRows = [];
+
+function setScope(s) {
+  scope = s;
+  document.getElementById('tog-dom').classList.toggle('active', s === 'domestic');
+  document.getElementById('tog-int').classList.toggle('active', s === 'international');
+  calc();
+}
+
+function setTier(t) {
+  tierFilter = t;
+  ['all', 'entry', 'mid', 'pro', 'enterprise'].forEach(x => {
+    document.getElementById('tog-' + x).classList.toggle('active', x === t);
+  });
+  renderTable();
+}
+
+function fmt(n) {
+  return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+function fmtd(n) {
+  return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function calc() {
+  const users = parseInt(document.getElementById('users').value) || 0;
+  const ca = parseInt(document.getElementById('ca').value) || 0;
+  const isMonthly = document.getElementById('billing').value === 'monthly';
+  const isIntl = scope === 'international';
+
+  tableRows = [];
+  PLANS.forEach(prov => {
+    prov.plans.forEach(plan => {
+      if (plan.isQuote) {
+        tableRows.push({ provider: prov.provider, dot: prov.dot, plan, users, ca, isQuote: true, isIntl });
+        return;
+      }
+      const rates = isMonthly ? plan.mon : plan.dom;
+      const intlAdd = isIntl ? rates.intlAdd : 0;
+      const monthly = (users * (rates.user + intlAdd)) + (ca * rates.ca);
+      tableRows.push({
+        provider: prov.provider, dot: prov.dot, plan,
+        users, ca, userRate: rates.user, caRate: rates.ca,
+        intlAdd, monthly, annual: monthly * 12,
+        isQuote: false, isIntl
+      });
+    });
+  });
+
+  updateSummary();
+  renderTable();
+}
+
+function updateSummary() {
+  const valid = tableRows.filter(r => !r.isQuote);
+  if (!valid.length) { document.getElementById('summaryGrid').innerHTML = ''; return; }
+  const min = Math.min(...valid.map(r => r.monthly));
+  const max = Math.max(...valid.map(r => r.monthly));
+  const avg = valid.reduce((s, r) => s + r.monthly, 0) / valid.length;
+  const minP = valid.find(r => r.monthly === min);
+  const maxP = valid.find(r => r.monthly === max);
+  const users = parseInt(document.getElementById('users').value) || 0;
+  const ca = parseInt(document.getElementById('ca').value) || 0;
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="metric">
+      <div class="mlabel">Lowest monthly</div>
+      <div class="mval">${fmt(min)}</div>
+      <div class="msub">${minP.provider} · ${minP.plan.name.split(' ').slice(0, 3).join(' ')}</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Highest monthly</div>
+      <div class="mval">${fmt(max)}</div>
+      <div class="msub">${maxP.provider} · ${maxP.plan.name.split(' ').slice(0, 3).join(' ')}</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Average across plans</div>
+      <div class="mval">${fmt(Math.round(avg))}</div>
+      <div class="msub">${valid.length} named plans</div>
+    </div>
+    <div class="metric">
+      <div class="mlabel">Total price range</div>
+      <div class="mval">${fmt(min)} – ${fmt(max)}</div>
+      <div class="msub">${users} users · ${ca} CA phones</div>
+    </div>
+  `;
+}
+
+function renderTable() {
+  const sortBy = document.getElementById('sortBy').value;
+  let rows = tierFilter === 'all' ? [...tableRows] : tableRows.filter(r => r.plan.tier === tierFilter);
+
+  if (sortBy === 'price_asc') {
+    rows.sort((a, b) => {
+      if (a.isQuote && !b.isQuote) return 1;
+      if (!a.isQuote && b.isQuote) return -1;
+      if (a.isQuote && b.isQuote) return 0;
+      return a.monthly - b.monthly;
+    });
+  } else if (sortBy === 'price_desc') {
+    rows.sort((a, b) => {
+      if (a.isQuote && !b.isQuote) return -1;
+      if (!a.isQuote && b.isQuote) return 1;
+      if (a.isQuote && b.isQuote) return 0;
+      return b.monthly - a.monthly;
+    });
+  }
+
+  const tb = {
+    entry: '<span class="tier-badge t-entry">Entry</span>',
+    mid:   '<span class="tier-badge t-mid">Mid</span>',
+    pro:   '<span class="tier-badge t-pro">Pro</span>',
+    enterprise: '<span class="tier-badge t-ent">Enterprise</span>'
+  };
+
+  if (!rows.length) {
+    document.getElementById('tableBody').innerHTML = '<tr><td colspan="9" class="empty-state">No plans match the current filter.</td></tr>';
+    return;
+  }
+
+  const html = rows.map(r => {
+    const intlCell = r.isIntl && !r.isQuote
+      ? (r.intlAdd > 0 ? `+${fmtd(r.intlAdd)}/user` : '<span style="color:var(--success-text)">Included</span>')
+      : '<span style="color:var(--text-tertiary)">n/a</span>';
+
+    if (r.isQuote) {
+      return `<tr>
+        <td>
+          <div class="provider-name"><span class="dot" style="background:${r.dot}"></span>${r.provider}</div>
+          <div class="plan-name">${r.plan.name}</div>
+        </td>
+        <td>${tb[r.plan.tier] || ''}</td>
+        <td colspan="3" style="color:var(--text-tertiary);font-size:12px">Quote required — contact sales</td>
+        <td colspan="2" style="color:var(--text-tertiary)">—</td>
+        <td class="inclusions-cell">${r.plan.inclusions}</td>
+        <td><a href="${r.plan.src}" class="src-link" target="_blank" rel="noopener">${r.plan.srcLabel}</a></td>
+      </tr>`;
+    }
+
+    return `<tr>
+      <td>
+        <div class="provider-name"><span class="dot" style="background:${r.dot}"></span>${r.provider}</div>
+        <div class="plan-name">${r.plan.name}</div>
+      </td>
+      <td>${tb[r.plan.tier] || ''}</td>
+      <td class="price-cell">
+        ${fmtd(r.userRate)}/user${r.isIntl && r.intlAdd > 0 ? '<span class="badge-sm badge-intl">+intl</span>' : ''}
+      </td>
+      <td class="price-cell">${fmtd(r.caRate)}/phone<span class="badge-sm badge-ca">CA</span></td>
+      <td>${intlCell}</td>
+      <td class="total-cell">${fmt(Math.round(r.monthly))}/mo</td>
+      <td style="font-weight:500;color:var(--text-secondary)">${fmt(Math.round(r.annual))}/yr</td>
+      <td class="inclusions-cell">${r.plan.inclusions}</td>
+      <td><a href="${r.plan.src}" class="src-link" target="_blank" rel="noopener">${r.plan.srcLabel}</a></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('tableBody').innerHTML = html;
+}
+
+calc();
+</script>
+</body>
+</html>

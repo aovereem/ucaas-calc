@@ -90,3 +90,11 @@ Second tab ("Calling options", hash `view=calls`). Shows how a call travels on e
 - `OC_PRESETS` / `SIP_PRESETS`: published carrier rates that can be loaded with one click. Only add rates the carrier publishes on its own site.
 - Carrier rates typed in during a call live in the in-memory `cf` object only. They are never written to the URL, the repo, or storage. Keep it that way: partner rate cards must not end up in this public repo.
 - Rates used (Dec 2026): Teams PAYG and Calling Plan overage about $0.03/min US; Zoom Unlimited $16; Webex Call $15.30; Zoom BYOC license estimated at $10. Telnyx $0.005 out / $0.0032 in / $1.50 911 per number; IPComms $0.010 / $0.009 / $1.50; Atlantech Operator Connect $10/user unlimited domestic.
+
+### Failover drill (calling options)
+
+- `buildTopo()` builds nodes and links for the selected route; `solve()` finds the cheapest live path from the outside caller to office users, then the mobile app, then backup numbers. Link weights keep backups idle until the main path fails (main 1, backup 3, mobile 4, survivable branch device 10, carrier forwarding 20).
+- `SCENARIOS` take parts down: office internet, SBC, carrier site, cloud region, whole platform. "Take this down" in the step panel fails a single part.
+- Built in (always shown): second cloud region for every platform, mobile app on cellular, second carrier site for platform carriers and Operator Connect (Operator Connect requires two active regions).
+- Backups (`BACKUPS`, toggle or drag onto the diagram): second SBC, survivable branch device (`SBA_INFO`: Teams SBA, Webex Survivability Gateway, Zoom Phone Local Survivability), carrier backup site, carrier call forwarding. Costs are typed in and live in memory only, like carrier rates.
+- Every backup should link to a public vendor doc. Add new ones the same way.

@@ -181,6 +181,62 @@ button,input,select{font:inherit;color:inherit}
 .presets button{font-size:12.5px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px;cursor:pointer;font-weight:600}
 .presets button:hover{border-color:var(--ink-3)}
 
+
+.scn{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.scn button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
+.scn button[aria-pressed="true"]{background:var(--key);color:var(--key-ink);border-color:var(--key)}
+.scn button:disabled{opacity:.45;cursor:not-allowed}
+.outcome{border-radius:var(--radius-key);padding:10px 14px;display:flex;flex-direction:column;gap:2px;font-size:13.5px;margin-bottom:6px}
+.outcome b{font-size:15px}
+.o-ok{background:var(--ok-bg);color:var(--ok)}
+.o-warn{background:var(--add-bg);color:var(--add)}
+.o-bad{background:var(--no-bg);color:var(--no)}
+.outcome span{color:var(--ink-2)}
+.stage2{overflow-x:auto;border-radius:var(--radius-key);transition:box-shadow .15s}
+.stage2.drop{box-shadow:inset 0 0 0 3px var(--focus)}
+.topo{display:block;width:100%;min-width:720px;height:auto}
+.topo .edge{fill:none;stroke:var(--line);stroke-width:2;opacity:.7}
+.topo .edge.act{opacity:1}
+.topo .edge.dead{stroke:var(--no);stroke-dasharray:6 6;opacity:.55}
+.topo .edge.act{stroke:var(--c);stroke-width:4}
+.topo .nd{cursor:pointer}
+.topo .nd rect{fill:var(--surface);stroke:var(--line);stroke-width:2}
+.topo .nd.bk rect{stroke-dasharray:5 4}
+.topo .nd.act rect{stroke:var(--c);stroke-dasharray:none}
+.topo .nd.sel rect{stroke:var(--focus);stroke-width:3}
+.topo .nd.hit rect{fill:var(--bg)}
+.topo .nd.dead rect{stroke:var(--no);fill:var(--no-bg)}
+.topo .nd .ic{fill:none;stroke:var(--ink-2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.topo .nd.act .ic{stroke:var(--c)}
+.topo .nd.dead .ic{stroke:var(--no)}
+.topo text{font-family:inherit;text-anchor:middle}
+.topo .nt{font-size:14.5px;font-weight:700;fill:var(--ink)}
+.topo .ch{font-size:13px;font-weight:700;fill:var(--add)}
+.topo .bi{font-size:13px;font-weight:700;fill:var(--ok)}
+.topo .nd.dead .down rect{fill:var(--no);stroke:none}
+.topo .down text{fill:#fff;font-size:12.5px;font-weight:800}
+.topo .ghost{cursor:pointer}
+.topo .ghost rect{fill:transparent;stroke:var(--ink-3);stroke-width:1.5;stroke-dasharray:4 4}
+.topo .ghost:hover rect,.topo .ghost:focus rect{stroke:var(--focus);fill:var(--bg)}
+.topo .ghost .plus{font-size:22px;font-weight:700;fill:var(--ink-3)}
+.topo .ghost .gl{font-size:13.5px;font-weight:600;fill:var(--ink-2)}
+.topo .pulse{fill:var(--c);stroke:var(--surface);stroke-width:3}
+.topo g:focus{outline:none}
+.topo g:focus-visible rect{stroke:var(--focus);stroke-width:3}
+.detail{border-top:1px solid var(--line-2);padding-top:12px;margin-top:4px;font-size:14px}
+.detail .hint-line{color:var(--ink-3);margin:0;font-size:13.5px}
+.det-head{display:flex;gap:8px;align-items:center}
+.det-head h3{margin:0;font-size:16px}
+.detail p{margin:6px 0;max-width:80ch;color:var(--ink-2)}
+.srcline a{color:var(--use);margin-right:14px;font-size:13px}
+.det-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tray{display:flex;flex-direction:column;gap:8px}
+.part{border:1px solid var(--line);border-radius:var(--radius-key);padding:9px 10px;background:var(--bg);cursor:grab;display:flex;flex-direction:column;gap:4px}
+.part.on{border-color:var(--ok);background:var(--surface)}
+.part label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.part span{font-size:12.5px;color:var(--ink-3)}
+.part .field{margin-top:4px}
+
 /* Results */
 .results{min-width:0;display:flex;flex-direction:column;gap:16px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px 18px}
@@ -338,6 +394,7 @@ footer .fine{max-width:90ch;margin:0 0 16px}
       <div class="field"><label for="cfIn">Incoming minutes per user each month</label><input id="cfIn" type="number" min="0" max="50000" step="50" inputmode="numeric"></div>
     </div>
     <div id="cfRates"></div>
+    <div id="cfTray"></div>
   </aside>
   <section class="results" aria-label="Calling options">
     <div class="panel">
@@ -359,8 +416,11 @@ footer .fine{max-width:90ch;margin:0 0 16px}
         </div>
       </div>
       <p class="flow-sum" id="cfSummary"></p>
-      <div class="stage" id="cfStage"></div>
-      <p class="dir-note" id="cfStep" aria-live="polite"></p>
+      <div class="scn" role="group" aria-label="Outage scenarios" id="cfScenarios"></div>
+      <div class="outcome" id="cfOutcome" aria-live="polite"></div>
+      <div class="stage2" id="cfStage"></div>
+      <p class="dir-note" id="cfStep"></p>
+      <div class="detail" id="cfDetail"></div>
     </div>
     <div class="panel race" id="cfCompare"></div>
   </section>
@@ -1114,6 +1174,137 @@ function ratesFor(plat,p){
 }
 function sbcFor(plat,p){ const k=plat+':'+p.id; return cf.sbc[k]||0; }
 
+/* ---------- failover model ---------- */
+/* Each route's topology and the backups it can add. Sources are public vendor docs. */
+const SBA_INFO = {
+  teams:{t:'Survivable Branch Appliance',r:'Microsoft, runs on a certified SBC',limit:'Supported on Teams for Windows, macOS and Teams phones, not the web app. Basic calling only. Needs an SBC at the same office.',src:['Microsoft: Survivable Branch Appliance','https://learn.microsoft.com/microsoftteams/direct-routing-survivable-branch-appliance'],vendors:[['AudioCodes site resiliency','https://audiocodes.com/solutions-products/solutions/microsoft-teams-solutions/site-resiliency-for-microsoft-teams-phone'],['Ribbon SBA data sheet','https://publicdoc.rbbn.com/x/GIyEEQ']]},
+  webex:{t:'Survivability Gateway',r:'Cisco router at your office',limit:'Basic calling: internal calls, calls in and out over your local lines, and 911. No conferencing while in survivability mode.',src:['Cisco: Site survivability for Webex Calling','https://help.webex.com/en-us/article/d68vi1/Site-survivability-for-Webex-Calling'],vendors:[]},
+  zoom:{t:'Zoom Phone Local Survivability',r:'Zoom Node module at your office',limit:'Basic calling for users at that site. Outside calls need it paired with your SBC.',src:['Zoom: Phone Local Survivability','https://library.zoom.com/advanced-enterprise-services/zoom-node/zoom-phone-local-survivability'],vendors:[]}
+};
+const BACKUPS = {
+  sbc2:{t:'Second SBC',d:'A second session border controller at another site or hosted in a data center. If the first one fails, calls move to the second.',per:true},
+  sba:{t:'Survivable branch device',d:'Keeps desk phones and desktop apps at the office calling over local lines when the office loses its connection to the cloud, or the cloud is down.',per:true},
+  carrier2:{t:'Carrier backup site',d:'A second carrier data center or a second carrier, so one carrier site going down does not stop calls.',per:true},
+  redirect:{t:'Carrier call forwarding',d:'If the carrier cannot reach your system, it sends calls to backup numbers such as mobile phones or another office. Some carriers include this; ask.',per:true,src:[['CallTower business continuity','https://www.calltower.com/?p=22310'],['Atlantech disaster recovery','https://www.atlantech.net/campaign/operator-connect']]}
+};
+function topoCfg(plat,p){
+  const sip = p.carrier==='sip';
+  return {
+    sbcFixed: p.id==='dr' ? null : 'office',          /* Direct Routing SBC can be at the office or hosted */
+    carrierBuiltIn: !p.carrier || p.carrier==='oc',   /* platform carriers and Operator Connect run two sites */
+    carrierConfirm: p.carrier==='byoc',
+    addons: (sip ? ['sbc2','sba','carrier2','redirect'] : p.carrier==='byoc' ? ['carrier2','redirect'] : p.carrier==='oc' ? ['redirect'] : [])
+  };
+}
+const SCENARIOS = [
+  {id:'none',t:'Normal day',fail:[]},
+  {id:'net',t:'Office internet goes down',fail:['net']},
+  {id:'sbc',t:'SBC fails',fail:['sbc'],needs:'sbc'},
+  {id:'carrier',t:'Carrier site goes down',fail:['carrier']},
+  {id:'cloud',t:'Cloud region goes down',fail:['cloud']},
+  {id:'platform',t:'Whole platform is down',fail:['cloud','cloud2']}
+];
+cf.scn='none'; cf.extraFail=[]; cf.addons={}; cf.sbcSite={}; cf.sel=null;
+function addonState(k){ const key=rateKey()+':'+k; if(!cf.addons[key]) cf.addons[key]={on:false,cost:0}; return cf.addons[key]; }
+function addonOn(plat,p,k){ const a=cf.addons[plat+':'+p.id+':'+k]; return !!(a&&a.on); }
+function sbcSite(plat,p){ const c=topoCfg(plat,p); return c.sbcFixed || cf.sbcSite[plat+':'+p.id] || 'office'; }
+
+function buildTopo(plat,p){
+  const P=CALLS[plat], cfg=topoCfg(plat,p), hasSbc=!!p.sbc;
+  const cTitle = hopTitle(plat,p,p.hops.find(h=>h.k==='carrier'))[0];
+  const sbcHop = p.hops.find(h=>h.k==='sbc');
+  const site = hasSbc ? sbcSite(plat,p) : null;
+  const on = k => addonOn(plat,p,k);
+  const cols=['caller','pstn','carrier']; if(hasSbc) cols.push('sbc'); cols.push('cloud','net','user');
+  const col = id => cols.indexOf(id);
+  const N=[], E=[];
+  const node=(o)=>N.push(o);
+  node({id:'caller',k:'person',t:'Outside caller',c:col('caller'),l:0,info:'A customer or vendor calling your company number, or the person a user is calling.'});
+  node({id:'pstn',k:'pstn',t:'Phone network',c:col('pstn'),l:0,info:'The public phone network. It finds which carrier holds a number and hands the call over.'});
+  node({id:'carrier',k:'carrier',t:cTitle,c:col('carrier'),l:0,fail:'carrier',chip:'carrier',info:p.carrier?`The ${p.carrier==='oc'?'Operator Connect carrier':p.carrier==='sip'?'SIP trunk carrier':'calling provider'} holds your numbers and carries calls to and from the phone network.`:`${P.name.replace('Microsoft ','').replace('Cisco ','')} acts as the phone company on this route.`});
+  if(cfg.carrierBuiltIn || on('carrier2'))
+    node({id:'carrier2',k:'carrier',t:cfg.carrierBuiltIn?(p.carrier==='oc'?'Carrier second region':'Second site'):'Carrier backup site',c:col('carrier'),l:1,backup:true,builtin:cfg.carrierBuiltIn,info:cfg.carrierBuiltIn?(p.carrier==='oc'?'Operator Connect carriers connect through two regions running at the same time, as the program requires.':'The platform runs its calling service from more than one data center.'):'A second carrier data center or second carrier you add.',src:p.carrier==='oc'?['Microsoft: Operator Connect gateway reliability','https://learn.microsoft.com/en-us/azure/communications-gateway/reliability-communications-gateway']:null});
+  if(hasSbc){
+    node({id:'sbc',k:'sbc',t:sbcHop.t,c:col('sbc'),l:0,fail:'sbc',chip:'sbc',site,info:`Secures calls between the carrier and ${P.cloud}. ${site==='office'?'It sits at your office, so it depends on the office internet connection.':'It is hosted in a data center, so an office outage does not affect it.'}`});
+    if(on('sbc2')) node({id:'sbc2',k:'sbc',t:'Second '+(sbcHop.t==='Local gateway'?'local gateway':'SBC'),c:col('sbc'),l:1,backup:true,site:'other',info:BACKUPS.sbc2.d,src:plat==='teams'?['Microsoft: Direct Routing voice routing','https://learn.microsoft.com/en-us/microsoftteams/direct-routing-voice-routing']:plat==='webex'?['Cisco: route groups for redundancy','https://help.webex.com/en-us/article/n0xb944/Call-routing-options-in-Webex-Calling']:null});
+  }
+  node({id:'cloud',k:'cloud',t:P.cloud,c:col('cloud'),l:0,fail:'cloud',chip:'license',info:`${P.cloud} runs the call rules: menus, queues, forwarding and voicemail.`});
+  node({id:'cloud2',k:'cloud',t:P.cloud+' backup region',c:col('cloud'),l:1,backup:true,builtin:true,fail:'cloud2',info:`${P.cloud} runs in more than one region. If one goes down, calling moves to another.`});
+  node({id:'net',k:'net',t:'Office internet',c:col('net'),l:0,fail:'net',info:'The office connection that desk phones and computers at the office use to reach the cloud.'});
+  node({id:'user',k:'person',t:'Users at the office',c:col('user'),l:0,end:'desk',info:'Desk phones and desktop apps at the office.'});
+  node({id:'mobile',k:'mobile',t:'Mobile app',c:col('user'),l:1,end:'mobile',backup:true,builtin:true,info:`Users answer on the ${P.cloud.replace(' Phone','').replace(' Calling','')} mobile app over cellular data, which does not depend on the office internet.`});
+  if(hasSbc && on('sba')){
+    const s=SBA_INFO[plat];
+    node({id:'sba',k:'sbc',t:s.t,c:col('net'),l:1,backup:true,needsOffice:true,info:`${BACKUPS.sba.d} ${s.limit}`,src:s.src,vendors:s.vendors});
+  }
+  if(on('redirect')) node({id:'backup',k:'mobile',t:'Backup numbers',c:col('user'),l:-1,end:'redirect',backup:true,info:BACKUPS.redirect.d,vendors:BACKUPS.redirect.src});
+
+  const has=id=>N.some(n=>n.id===id);
+  const e=(a,b,w,f)=>{ if(has(a)&&has(b)) E.push({a,b,w:w||1,f:f||[]}); };
+  e('caller','pstn');
+  ['carrier','carrier2'].forEach((c,i)=>{
+    e('pstn',c,i?3:1);
+    if(hasSbc){ e(c,'sbc',1); e(c,'sbc2',3); }
+    else { e(c,'cloud',1); e(c,'cloud2',3); }
+    e(c,'backup',20);
+  });
+  if(hasSbc){
+    ['sbc','sbc2'].forEach((s,i)=>{
+      const n=N.find(x=>x.id===s); if(!n) return;
+      const f = n.site==='office' ? ['net'] : [];
+      e(s,'cloud',i?3:1,f); e(s,'cloud2',3,f);
+    });
+    if(has('sba') && site==='office'){ e('sbc','sba',10); e('sba','user',1); }
+  }
+  ['cloud','cloud2'].forEach((c,i)=>{ e(c,'net',i?3:1); e(c,'mobile',4); });
+  e('net','user');
+  return {N,E,cols:cols.length,cfg,site};
+}
+
+function failedSet(){
+  const s=SCENARIOS.find(x=>x.id===cf.scn)||SCENARIOS[0];
+  return new Set([...s.fail,...cf.extraFail]);
+}
+function solve(T,dir){
+  const failed=failedSet();
+  const alive = n => !(n.fail && failed.has(n.fail));
+  const ok = new Map(T.N.map(n=>[n.id,alive(n)]));
+  const edgeOk = ed => ok.get(ed.a) && ok.get(ed.b) && !ed.f.some(f=>failed.has(f));
+  const targets = T.N.filter(n=>n.end && (dir==='in' || n.end!=='redirect') && ok.get(n.id)).map(n=>n.id);
+  const dist={caller:0}, prev={}, seen=new Set(), q=['caller'];
+  while(q.length){
+    q.sort((a,b)=>dist[a]-dist[b]); const u=q.shift();
+    if(seen.has(u)) continue; seen.add(u);
+    T.E.filter(ed=>ed.a===u && edgeOk(ed)).forEach(ed=>{
+      const d=dist[u]+ed.w;
+      if(dist[ed.b]===undefined || d<dist[ed.b]){ dist[ed.b]=d; prev[ed.b]=u; q.push(ed.b); }
+    });
+  }
+  /* preference: office users, then mobile, then backup numbers */
+  const pref = {desk:0,mobile:1,redirect:2};
+  const reach = targets.filter(t=>dist[t]!==undefined).sort((a,b)=>pref[T.N.find(n=>n.id===a).end]-pref[T.N.find(n=>n.id===b).end]);
+  const paths = reach.map(t=>{ const pth=[t]; while(pth[0]!=='caller') pth.unshift(prev[pth[0]]); return pth; });
+  return {failed,ok,paths,edgeOk};
+}
+function outcome(T,plat,p){
+  const S=solve(T,'in'); const O=solve(T,'out');
+  const desk=S.paths.find(x=>x[x.length-1]==='user'), mob=S.paths.find(x=>x[x.length-1]==='mobile'), red=S.paths.find(x=>x[x.length-1]==='backup');
+  const viaSba = desk && desk.includes('sba');
+  const usedBackup = desk && desk.some(id=>T.N.find(n=>n.id===id).backup);
+  let level, head, lines=[];
+  if(desk && !viaSba){ level='ok'; head = usedBackup ? 'Calls keep working on the backup path' : 'Calls work as normal'; }
+  else if(desk && viaSba){ level='warn'; head='Office calling continues in survivability mode'; lines.push(SBA_INFO[plat].limit); if(mob) lines.push('Users away from the office still get calls on the mobile app.'); }
+  else if(mob){ level='warn'; head='Calls still ring on the mobile app'; lines.push('Desk phones and desktop apps at the office are offline until the outage ends.'); }
+  else if(red){ level='warn'; head='The carrier forwards calls to backup numbers'; lines.push('Callers reach your backup numbers. Users cannot make outside calls from the platform until service returns.'); }
+  else { level='bad'; head='Callers cannot get through'; lines.push('Incoming calls fail until the outage ends. Add a backup on the left to see what changes.'); }
+  if(desk && mob===undefined && level==='ok'){}
+  const outOk = O.paths.length>0;
+  if(level!=='ok') lines.push(outOk ? 'Outgoing calls still work for users who can reach the platform.' : 'Outgoing calls to outside numbers stop as well.');
+  const primary = desk || mob || red || null;
+  return {level,head,lines,primary,S};
+}
+
+/* ---------- costs ---------- */
 function pathCost(plat,p){
   const U=cf.users, O=cf.out, I=cf.inn, lines=[];
   let needsQuote=false;
@@ -1139,51 +1330,146 @@ function pathCost(plat,p){
     lines.push({label:p.hops.find(h=>h.k==='sbc').t,calc:s?`${num(U)} users at ${money(s,2)}`:'Not counted. Enter a cost on the left',amt:s?U*s:null});
     if(!s) needsQuote=true;
   }
+  topoCfg(plat,p).addons.forEach(k=>{
+    const a=cf.addons[plat+':'+p.id+':'+k]; if(!a||!a.on) return;
+    const t = k==='sba' ? SBA_INFO[plat].t : BACKUPS[k].t;
+    if(a.cost) lines.push({label:t,calc:`${num(U)} users at ${money(a.cost,2)}`,amt:U*a.cost});
+    else { lines.push({label:t,calc:'Not counted. Enter a cost on the left',amt:null}); needsQuote=true; }
+  });
   const total=lines.reduce((a,l)=>a+(l.amt||0),0);
   const mins=U*(O+I);
   return {lines,total,needsQuote,perMin: mins? total/mins : 0};
 }
-
-function chipFor(plat,p,h){
-  if(h.chip==='license') return {cls:'',t:`${money(p.license.pu,2)} per user`};
-  if(h.chip==='included') return {cls:'free',t:'Calling included'};
-  if(h.chip==='plan') return p.plan.type==='pool'?{cls:'free',t:`${num(p.plan.pool)} min per user`}:{cls:'',t:`~${money(p.plan.rate,2)} per min`};
-  if(h.chip==='carrier'){
+function chipFor(plat,p,kind){
+  if(kind==='license') return `${money(p.license.pu,2)} per user`;
+  if(kind==='carrier'){
+    if(!p.carrier) return p.plan ? (p.plan.type==='pool'?`${num(p.plan.pool)} min per user`:`~${money(p.plan.rate,2)} per min`) : 'Calling included';
     const r=ratesFor(plat,p);
-    if(!(r.pu||r.out||r.inn)) return {cls:'quote',t:'Quoted'};
-    if(r.pu && !r.out) return {cls:'',t:`${money(r.pu,2)} per user`};
-    return {cls:'',t:`${money(r.out,4)} per min out`};
+    if(!(r.pu||r.out||r.inn)) return 'Quoted';
+    if(r.pu && !r.out) return `${money(r.pu,2)} per user`;
+    return `${money(r.out,4)} per min out`;
   }
-  if(h.chip==='sbc'){ const s=sbcFor(plat,p); return s?{cls:'',t:`${money(s,2)} per user`}:{cls:'quote',t:'Enter cost'}; }
-  return null;
+  if(kind==='sbc'){ const s=sbcFor(plat,p); return s?`${money(s,2)} per user`:'Enter cost'; }
+  return '';
 }
 function hopTitle(plat,p,h){
-  const P=CALLS[plat];
-  if(h.k==='caller') return ['Outside caller','A customer or vendor'];
-  if(h.k==='pstn') return ['Phone network','Public phone network'];
-  if(h.k==='cloud') return [P.cloud,'Call rules, menus, queues'];
-  if(h.k==='user') return ['Your user','Desk phone, computer or mobile'];
   let t=h.t;
   if(h.k==='carrier' && p.carrier){ const r=ratesFor(plat,p); if(r.name) t=r.name; }
   return [t,h.r];
 }
-function hopSay(plat,p,h,dir){
-  const P=CALLS[plat], name=hopTitle(plat,p,h)[0];
-  const sbcHop=p.hops.find(x=>x.k==='sbc');
-  if(dir==='in'){
-    return {caller:'A customer dials your company number.',
-      pstn:'The phone network looks up which carrier holds that number.',
-      carrier:`${name} holds the number and hands the call ${sbcHop?'to your '+sbcHop.t.toLowerCase():'straight to '+P.cloud}.`,
-      sbc:`The ${name.toLowerCase()} secures the call and passes it to ${P.cloud}.`,
-      cloud:`${P.cloud} applies your call rules: menus, queues and forwarding.`,
-      user:'The call rings on the user’s desk phone, computer or mobile.'}[h.k];
+
+/* ---------- diagram ---------- */
+const ICON2 = {
+  person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  pstn:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  carrier:'<circle cx="12" cy="7" r="2"/><path d="M12 9v12M8 21h8M7 3.5a7 7 0 0 0 0 7M17 3.5a7 7 0 0 1 0 7"/>',
+  sbc:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h10M14.5 9.5 17 12l-2.5 2.5M9.5 9.5 7 12l2.5 2.5"/>',
+  cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/>',
+  net:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>',
+  mobile:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>'
+};
+const VB={w:1100,top:64,mid:192,bot:322,h:410,bw:140,bh:84};
+function wrap2(s,max){
+  const words=s.split(' '); const out=[''];
+  words.forEach(w=>{ const cur=out[out.length-1]; if((cur+' '+w).trim().length>max && cur && out.length<2) out.push(w); else out[out.length-1]=(cur+' '+w).trim(); });
+  if(out[1] && out[1].length>max) out[1]=out[1].slice(0,max-1)+'…';
+  return out;
+}
+function renderDiagram(){
+  const P=CALLS[cf.plat], p=P.paths.find(x=>x.id===cf.path);
+  const T=buildTopo(cf.plat,p), R=outcome(T,cf.plat,p);
+  const colW=VB.w/T.cols, ly={'-1':VB.top,'0':VB.mid,'1':VB.bot};
+  const pos={}; T.N.forEach(n=>pos[n.id]={x:colW*(n.c+.5),y:ly[String(n.l)],c:n.c,l:n.l});
+  const path=R.primary||[];
+  const onPath=new Set(path), pathEdges=new Set(); for(let i=0;i<path.length-1;i++) pathEdges.add(path[i]+'>'+path[i+1]);
+  const failed=R.S.failed;
+  const edgeD=(a,b)=>{ const A=pos[a],B=pos[b]; const x1=A.x+VB.bw/2, x2=B.x-VB.bw/2;
+    if(A.x===B.x) return `M${A.x} ${A.y+VB.bh/2} L${B.x} ${B.y-VB.bh/2}`;
+    if(b==='sba'){
+      const yl=VB.bot+VB.bh/2+26, ax=A.x+18, bx=B.x-18;
+      return `M${ax} ${A.y+VB.bh/2} L${ax} ${yl-10} Q${ax} ${yl} ${ax+10} ${yl} L${bx-10} ${yl} Q${bx} ${yl} ${bx} ${yl-10} L${bx} ${B.y+VB.bh/2}`; }
+    const mx=(x1+x2)/2; return `M${x1} ${A.y} C${mx} ${A.y}, ${mx} ${B.y}, ${x2} ${B.y}`; };
+  let svg=`<svg viewBox="0 0 ${VB.w} ${VB.h}" class="topo" role="group" aria-label="Call path diagram">`;
+  T.E.forEach(ed=>{
+    const live=R.S.edgeOk(ed), act=pathEdges.has(ed.a+'>'+ed.b);
+    svg+=`<path d="${edgeD(ed.a,ed.b)}" class="edge${act?' act':''}${live?'':' dead'}"/>`;
+  });
+  /* ghost slots for backups not yet added */
+  const ghosts=[];
+  T.cfg.addons.forEach(k=>{
+    if(addonOn(cf.plat,p,k)) return;
+    let c,l;
+    const cols=['caller','pstn','carrier']; if(p.sbc) cols.push('sbc'); cols.push('cloud','net','user');
+    if(k==='sbc2'){ c=cols.indexOf('sbc'); l=1; }
+    else if(k==='sba'){ if(T.site!=='office') return; c=cols.indexOf('net'); l=1; }
+    else if(k==='carrier2'){ if(T.N.some(n=>n.id==='carrier2')) return; c=cols.indexOf('carrier'); l=1; }
+    else if(k==='redirect'){ c=cols.indexOf('user'); l=-1; }
+    ghosts.push({k,x:colW*(c+.5),y:ly[String(l)]});
+  });
+  ghosts.forEach(g=>{
+    const t=g.k==='sba'?SBA_INFO[cf.plat].t:BACKUPS[g.k].t;
+    const lines=wrap2('Add '+t.toLowerCase(),17);
+    svg+=`<g class="ghost" tabindex="0" role="button" data-add="${g.k}" aria-label="Add ${esc(t)}" transform="translate(${g.x-VB.bw/2},${g.y-VB.bh/2})">
+      <rect width="${VB.bw}" height="${VB.bh}" rx="12"/><text x="${VB.bw/2}" y="34" class="plus">+</text>
+      ${lines.map((s,i)=>`<text x="${VB.bw/2}" y="${54+i*15}" class="gl">${esc(s)}</text>`).join('')}</g>`;
+  });
+  T.N.forEach(n=>{
+    const P0=pos[n.id], dead=n.fail&&failed.has(n.fail), act=onPath.has(n.id);
+    const lines=wrap2(n.t,16);
+    const chip=n.chip?chipFor(cf.plat,p,n.chip):'';
+    svg+=`<g class="nd${act?' act':''}${dead?' dead':''}${n.backup?' bk':''}${cf.sel===n.id?' sel':''}" tabindex="0" role="button" data-node="${n.id}" aria-label="${esc(n.t)}${dead?', down':''}" transform="translate(${P0.x-VB.bw/2},${P0.y-VB.bh/2})">
+      <rect width="${VB.bw}" height="${VB.bh}" rx="12"/>
+      <svg x="${VB.bw/2-14}" y="9" width="28" height="28" viewBox="0 0 24 24" class="ic">${ICON2[n.k]}</svg>
+      ${lines.map((s,i)=>`<text x="${VB.bw/2}" y="${56+i*16}" class="nt">${esc(s)}</text>`).join('')}
+      ${dead?`<g class="down"><rect x="${VB.bw-48}" y="-11" width="56" height="22" rx="11"/><text x="${VB.bw-20}" y="4.5">Down</text></g>`:''}
+      ${n.builtin&&!dead?`<text x="${VB.bw/2}" y="${VB.bh+17}" class="bi">Built in</text>`:''}
+      ${chip&&!n.builtin?`<text x="${VB.bw/2}" y="${VB.bh+17}" class="ch">${esc(chip)}</text>`:''}
+    </g>`;
+  });
+  svg+=`<circle class="pulse" r="9" cx="-50" cy="-50"/></svg>`;
+  const st=$('cfStage'); st.innerHTML=svg;
+  st.querySelectorAll('[data-node]').forEach(g=>{
+    const fn=()=>{ cf.sel=g.dataset.node; renderDiagram(); renderDetail(); };
+    g.addEventListener('click',fn); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fn(); }});
+  });
+  st.querySelectorAll('[data-add]').forEach(g=>{
+    const fn=()=>{ addonState(g.dataset.add).on=true; lastFlow='Added '+(g.dataset.add==='sba'?SBA_INFO[cf.plat].t:BACKUPS[g.dataset.add].t).toLowerCase(); renderCalls(); playFlow(); };
+    g.addEventListener('click',fn); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fn(); }});
+  });
+  /* outcome banner */
+  $('cfOutcome').className='outcome o-'+R.level;
+  $('cfOutcome').innerHTML=`<b>${esc(R.head)}</b>${R.lines.map(l=>`<span>${esc(l)}</span>`).join('')}`;
+  cf._path=path.map(id=>pos[id]);
+  cf._pathIds=path;
+}
+let lastFlow='';
+function renderDetail(){
+  const box=$('cfDetail');
+  const P=CALLS[cf.plat], p=P.paths.find(x=>x.id===cf.path), T=buildTopo(cf.plat,p);
+  const n=T.N.find(x=>x.id===cf.sel);
+  if(!n){ box.innerHTML='<p class="hint-line">Select any step in the diagram to see what it does, or use a scenario above to take part of the path down.</p>'; return; }
+  const failed=failedSet(), dead=n.fail&&failed.has(n.fail);
+  const chip=n.chip?chipFor(cf.plat,p,n.chip):'';
+  let h=`<div class="det-head"><h3>${esc(n.t)}</h3>${n.builtin?'<span class="tag">Built in</span>':n.backup?'<span class="tag">Backup you added</span>':''}</div><p>${esc(n.info)}</p>`;
+  if(chip && !n.builtin) h+=`<p><b>Cost:</b> ${esc(chip)}</p>`;
+  if(n.id==='sbc' && topoCfg(cf.plat,p).sbcFixed===null){
+    h+=`<div class="seg" role="group" aria-label="Where the SBC runs" style="margin:4px 0 10px"><button type="button" data-site="office" aria-pressed="${T.site==='office'}">At your office</button><button type="button" data-site="hosted" aria-pressed="${T.site==='hosted'}">Hosted in a data center</button></div>`;
   }
-  return {user:`A user dials an outside number in ${P.cloud}.`,
-    cloud:`${P.cloud} checks the dial plan and picks the route.`,
-    sbc:`The ${name.toLowerCase()} hands the call to your SIP carrier.`,
-    carrier:`${name} carries the call onto the phone network${p.plan&&p.plan.type==='payg'?' and bills the minute':''}.`,
-    pstn:'The phone network connects to the number dialed.',
-    caller:'The outside phone rings.'}[h.k];
+  const links=[]; if(n.src) links.push(n.src); (n.vendors||[]).forEach(v=>links.push(v));
+  if(links.length) h+=`<p class="srcline">${links.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</p>`;
+  const btns=[];
+  if(n.fail) btns.push(`<button type="button" class="ghost" data-toggle-fail="${n.fail}">${dead?'Bring it back':'Take this down'}</button>`);
+  if(n.backup && !n.builtin){ const k=n.id==='sbc2'?'sbc2':n.id==='sba'?'sba':n.id==='backup'?'redirect':'carrier2'; btns.push(`<button type="button" class="ghost" data-remove="${k}">Remove this backup</button>`); }
+  if(btns.length) h+=`<div class="det-btns">${btns.join('')}</div>`;
+  box.innerHTML=h;
+  box.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>{ cf.sbcSite[rateKey()]=b.dataset.site; if(b.dataset.site==='hosted') addonState('sba').on=false; renderCalls(); renderDetail(); playFlow(); });
+  box.querySelectorAll('[data-toggle-fail]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.toggleFail, scn=SCENARIOS.find(x=>x.id===cf.scn);
+    if(dead){ if(scn.fail.includes(k)) cf.scn='none'; cf.extraFail=cf.extraFail.filter(x=>x!==k); }
+    else cf.extraFail.push(k);
+    renderCalls(); renderDetail(); playFlow();
+  });
+  box.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{ addonState(b.dataset.remove).on=false; cf.sel=null; renderCalls(); renderDetail(); playFlow(); });
 }
 
 /* ---------- render ---------- */
@@ -1194,31 +1480,28 @@ function renderCalls(){
   $('cfUsers').value=cf.users; $('cfOut').value=cf.out; $('cfIn').value=cf.inn;
 
   $('cfPlatforms').innerHTML = Object.entries(CALLS).map(([id,x])=>`<button type="button" data-plat="${id}" aria-pressed="${id===cf.plat}">${esc(x.name)}</button>`).join('');
-  $('cfPlatforms').querySelectorAll('button').forEach(b=>b.onclick=()=>{ cf.plat=b.dataset.plat; cf.path=CALLS[cf.plat].paths[0].id; renderCalls(); playFlow(); });
+  $('cfPlatforms').querySelectorAll('button').forEach(b=>b.onclick=()=>{ cf.plat=b.dataset.plat; cf.path=CALLS[cf.plat].paths[0].id; cf.sel=null; cf.extraFail=[]; renderCalls(); renderDetail(); playFlow(); });
 
   const costs = P.paths.map(x=>({p:x,c:pathCost(cf.plat,x)}));
   $('cfPaths').style.setProperty('--c',P.c);
   $('cfPaths').innerHTML = costs.map(({p:x,c})=>`<button type="button" class="pathbtn" data-path="${x.id}" aria-pressed="${x.id===cf.path}">
       <b>${esc(x.name)}</b><span>${esc(x.blurb)}</span>
       <span class="amt">${money(c.total)}${c.needsQuote?' plus quote':''}<span style="font-weight:500;color:var(--ink-3);font-size:12.5px"> a month</span></span></button>`).join('');
-  $('cfPaths').querySelectorAll('button').forEach(b=>b.onclick=()=>{ cf.path=b.dataset.path; renderCalls(); playFlow(); });
+  $('cfPaths').querySelectorAll('button').forEach(b=>b.onclick=()=>{ cf.path=b.dataset.path; cf.sel=null; cf.extraFail=[]; renderCalls(); renderDetail(); playFlow(); });
 
-  /* flow */
   $('cfFlow').style.setProperty('--c',P.c);
   $('cfFlowTitle').textContent = `${P.name}: ${p.name}`;
   $('cfSummary').textContent = p.summary;
-  const hops=p.hops;
-  const stage=$('cfStage');
-  stage.style.setProperty('--hops',hops.length);
-  stage.innerHTML = `<div class="wire" aria-hidden="true"><i></i></div><div class="dot" aria-hidden="true"></div>` + hops.map((h,i)=>{
-    const [t,r]=hopTitle(cf.plat,p,h), ch=chipFor(cf.plat,p,h);
-    const ic={caller:'person',user:'person',pstn:'pstn',carrier:'carrier',sbc:'sbc',cloud:'cloud'}[h.k];
-    return `<div class="hop" data-i="${i}"><div class="node">${ICON[ic]}</div><div class="t">${esc(t)}</div><div class="r">${esc(r)}</div>${ch?`<span class="chip ${ch.cls}">${esc(ch.t)}</span>`:''}</div>`;
+  const T=buildTopo(cf.plat,p);
+  $('cfScenarios').innerHTML = SCENARIOS.map(s=>{
+    const dis = s.needs==='sbc' && !p.sbc;
+    return `<button type="button" data-scn="${s.id}" aria-pressed="${cf.scn===s.id && !cf.extraFail.length}" ${dis?'disabled title="No SBC on this route"':''}>${esc(s.t)}</button>`;
   }).join('');
+  $('cfScenarios').querySelectorAll('[data-scn]').forEach(b=>b.onclick=()=>{ cf.scn=b.dataset.scn; cf.extraFail=[]; renderCalls(); renderDetail(); playFlow(); });
   document.querySelectorAll('[data-dir]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dir===cf.dir));
-
-  /* rates panel */
+  renderDiagram();
   renderRates(p);
+  renderTray(p,T);
 
   /* compare */
   const max=Math.max(1,...costs.map(x=>x.c.total));
@@ -1232,9 +1515,37 @@ function renderCalls(){
       <div class="bar-val num">${money(x.c.total)}${x.c.needsQuote?'<small>plus quote</small>':`<small>${money(x.c.perMin,3)} a minute</small>`}</div>
     </div>`).join('');
   html+=`<details class="cost" open style="padding-left:0;padding-right:0"><summary>Cost breakdown: ${esc(sel.p.name)}</summary><table class="lines">${sel.c.lines.map(l=>`<tr><td>${esc(l.label)}<span class="calc">${esc(l.calc)}</span></td><td class="num">${l.amt===null?'Quote':money(l.amt)}</td></tr>`).join('')}</table>${sel.p.license.note?`<p style="font-size:12.5px;color:var(--ink-3);margin:6px 0 0">${esc(sel.p.license.note)}</p>`:''}</details>`;
-  html+=`<div class="facts-wrap"><table class="facts"><thead><tr><th scope="col"><span class="vh">Topic</span></th>${P.paths.map(x=>`<th scope="col">${esc(x.name)}</th>`).join('')}</tr></thead><tbody>${FACT_ROWS.map(([k,l])=>`<tr><th scope="row">${l}</th>${P.paths.map(x=>`<td class="${x.id===cf.path?'sel':''}">${esc(x.facts[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const resil = x => { const c=topoCfg(cf.plat,x);
+    const parts=[`${CALLS[cf.plat].cloud} runs in more than one region`];
+    if(c.carrierBuiltIn) parts.push(x.carrier==='oc'?'carrier connects through two regions':'carrier runs more than one site');
+    if(c.carrierConfirm) parts.push('ask the provider about a second site');
+    if(x.sbc) parts.push('SBC backup and a survivable branch device are up to you');
+    return parts.join('; ')+'.'; };
+  html+=`<div class="facts-wrap"><table class="facts"><thead><tr><th scope="col"><span class="vh">Topic</span></th>${P.paths.map(x=>`<th scope="col">${esc(x.name)}</th>`).join('')}</tr></thead><tbody>${FACT_ROWS.map(([k,l])=>`<tr><th scope="row">${l}</th>${P.paths.map(x=>`<td class="${x.id===cf.path?'sel':''}">${esc(x.facts[k])}</td>`).join('')}</tr>`).join('')}<tr><th scope="row">Built-in redundancy</th>${P.paths.map(x=>`<td class="${x.id===cf.path?'sel':''}">${esc(resil(x))}</td>`).join('')}</tr></tbody></table></div>`;
   $('cfCompare').innerHTML=html;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ $('cfCompare').querySelectorAll('.bar-fill').forEach(el=>el.style.width=el.dataset.w+'%'); }));
+}
+
+function renderTray(p,T){
+  const box=$('cfTray');
+  const list=T.cfg.addons;
+  if(!list.length){ box.innerHTML=`<div class="rate-box"><h3>Backups</h3><p>${esc(CALLS[cf.plat].name)} runs this route's redundancy, and users can always answer on the mobile app. Nothing to add here.</p></div>`; return; }
+  let h=`<div class="rate-box"><h3>Backups</h3><p>Turn on a backup, or drag it onto the diagram. Then run a scenario to see what it saves.</p><div class="tray">`;
+  list.forEach(k=>{
+    const a=addonState(k);
+    const t=k==='sba'?SBA_INFO[cf.plat].t:BACKUPS[k].t;
+    const dis = k==='sba' && T.site!=='office';
+    h+=`<div class="part${a.on?' on':''}" draggable="${!dis}" data-part="${k}">
+      <label><input type="checkbox" data-addon="${k}" ${a.on?'checked':''} ${dis?'disabled':''}> <b>${esc(t)}</b></label>
+      <span>${esc(dis?'Needs an SBC at the office. Switch the SBC to "At your office" to use it.':BACKUPS[k].d)}</span>
+      ${a.on?`<div class="field"><label for="ad_${k}">Cost per user each month</label><input id="ad_${k}" type="number" min="0" step="0.01" value="${a.cost}"></div>`:''}
+    </div>`;
+  });
+  h+='</div></div>';
+  box.innerHTML=h;
+  box.querySelectorAll('[data-addon]').forEach(cb=>cb.onchange=()=>{ addonState(cb.dataset.addon).on=cb.checked; renderCalls(); playFlow(); });
+  box.querySelectorAll('input[id^="ad_"]').forEach(inp=>inp.addEventListener('input',()=>{ addonState(inp.id.slice(3)).cost=Math.max(0,parseFloat(inp.value)||0); refreshCallsKeepFocus(inp.id); }));
+  box.querySelectorAll('[data-part]').forEach(el=>el.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain',el.dataset.part); e.dataTransfer.effectAllowed='copy'; }));
 }
 
 function renderRates(p){
@@ -1280,43 +1591,40 @@ function refreshCallsKeepFocus(id){
   const el=$(id), pos=el.selectionStart;
   renderCalls();
   const n=$(id); if(n){ n.focus(); try{ if(n.type==='text') n.setSelectionRange(pos,pos); }catch(_){} }
-  litAll();
 }
 
-/* ---------- animation ---------- */
+/* ---------- animation: a pulse travels the live path ---------- */
 let flowToken=0;
-function litAll(){ flowToken++; const st=$('cfStep'); if(st) st.textContent=''; const d=document.querySelector('#cfStage .dot'); if(d) d.style.opacity='0'; document.querySelectorAll('#cfStage .hop').forEach(h=>h.classList.add('lit')); const w=document.querySelector('#cfStage .wire i'); if(w) w.style.transform='scaleX(1)'; }
 function playFlow(){
   const token=++flowToken;
+  const pts=(cf._path||[]).slice(); if(cf.dir==='out'){ pts.reverse(); }
+  const dot=document.querySelector('#cfStage .pulse');
   const P=CALLS[cf.plat], p=P.paths.find(x=>x.id===cf.path);
-  const stage=$('cfStage'), hops=[...stage.querySelectorAll('.hop')], dot=stage.querySelector('.dot'), wire=stage.querySelector('.wire i');
-  stage.classList.toggle('rev',cf.dir==='out');
-  const order = cf.dir==='in' ? hops.map((_,i)=>i) : hops.map((_,i)=>hops.length-1-i);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-width:700px)').matches;
-  hops.forEach(h=>h.classList.remove('lit'));
-  if(reduce){ litAll(); $('cfStep').textContent=order.map(i=>hopSay(cf.plat,p,p.hops[i],cf.dir)).join(' '); return; }
-  const center = el => el.offsetLeft + el.offsetWidth/2;
-  const w0=center(hops[0]), w1=center(hops[hops.length-1]);
-  dot.style.transition='none'; dot.style.left=center(hops[order[0]])+'px'; dot.style.opacity='1';
-  wire.style.transition='none'; wire.style.transform='scaleX(0)';
-  let step=0;
-  const go=()=>{
+  const ids=(cf._pathIds||[]).slice(); if(cf.dir==='out') ids.reverse();
+  if(!dot) return;
+  if(!pts.length){ dot.setAttribute('cx',-50); $('cfStep').textContent= cf.dir==='in' ? 'No path to your users right now.' : 'Users cannot reach the phone network right now.'; return; }
+  if(cf.dir==='out' && ids[0]==='backup'){ $('cfStep').textContent='Backup numbers only take incoming calls.'; return; }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T=buildTopo(cf.plat,p);
+  const say = id => { const n=T.N.find(x=>x.id===id); return n ? n.t : ''; };
+  $('cfStep').textContent = (cf.dir==='in'?'Incoming call: ':'Outgoing call: ') + ids.map(say).join(', then ') + '.';
+  if(reduce){ dot.setAttribute('cx',pts[pts.length-1].x); dot.setAttribute('cy',pts[pts.length-1].y); return; }
+  let i=0;
+  const seg=()=>{
     if(token!==flowToken) return;
-    const i=order[step];
-    hops[i].classList.add('lit');
-    $('cfStep').textContent=hopSay(cf.plat,p,p.hops[i],cf.dir);
-    const frac = cf.dir==='in' ? (center(hops[i])-w0)/(w1-w0) : (w1-center(hops[i]))/(w1-w0);
-    wire.style.transition='transform .7s ease'; wire.style.transform=`scaleX(${frac})`;
-    step++;
-    if(step>=order.length) return;
-    setTimeout(()=>{
+    if(i>=pts.length-1){ setTimeout(()=>{ if(token===flowToken) dot.setAttribute('cx',-50); },700); return; }
+    const A=pts[i], B=pts[i+1], t0=performance.now(), dur=520;
+    const node=document.querySelector(`#cfStage [data-node="${ids[i+1]}"]`);
+    const step=now=>{
       if(token!==flowToken) return;
-      dot.style.transition='left .7s cubic-bezier(.4,0,.2,1)';
-      dot.style.left=center(hops[order[step]])+'px';
-      setTimeout(go,700);
-    },1100);
+      const k=Math.min(1,(now-t0)/dur), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      dot.setAttribute('cx',A.x+(B.x-A.x)*e); dot.setAttribute('cy',A.y+(B.y-A.y)*e);
+      if(k<1) requestAnimationFrame(step); else { if(node){ node.classList.add('hit'); setTimeout(()=>node.classList.remove('hit'),500); } i++; setTimeout(seg,180); }
+    };
+    requestAnimationFrame(step);
   };
-  requestAnimationFrame(()=>requestAnimationFrame(go));
+  dot.setAttribute('cx',pts[0].x); dot.setAttribute('cy',pts[0].y);
+  setTimeout(seg,250);
 }
 
 /* ---------- view switching ---------- */
@@ -1331,18 +1639,21 @@ function setView(v){
   $('callsFine').hidden = v!=='calls';
   $('lede').textContent = v==='plans'
     ? 'Estimated list prices in US dollars. Choose what the customer needs and each platform moves to the plan that covers it.'
-    : 'How a call travels from the phone network to your users on each route, and what each route costs.';
+    : 'How a call travels on each route, what each route costs, and what keeps calls running when something fails.';
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
   saveState();
-  if(v==='calls'){ if(!cf.started){ cf.users=state.u||50; cf.started=true; } renderCalls(); playFlow(); }
+  if(v==='calls'){ if(!cf.started){ cf.users=state.u||50; cf.started=true; } renderCalls(); renderDetail(); playFlow(); }
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>{ cf.dir=b.dataset.dir; renderCalls(); playFlow(); }));
-$('cfReplay').addEventListener('click',()=>{ renderCalls(); playFlow(); });
+$('cfReplay').addEventListener('click',()=>{ playFlow(); });
 [['cfUsers','users'],['cfOut','out'],['cfIn','inn']].forEach(([id,key])=>{
   $(id).addEventListener('input',e=>{ const n=parseInt(e.target.value,10); cf[key]=isNaN(n)||n<0?0:n; refreshCallsKeepFocus(id); });
 });
-let rsT; window.addEventListener('resize',()=>{ clearTimeout(rsT); rsT=setTimeout(()=>{ if(state.view==='calls'){ renderCalls(); litAll(); } },200); });
+const stageEl=$('cfStage');
+stageEl.addEventListener('dragover',e=>{ e.preventDefault(); stageEl.classList.add('drop'); });
+stageEl.addEventListener('dragleave',()=>stageEl.classList.remove('drop'));
+stageEl.addEventListener('drop',e=>{ e.preventDefault(); stageEl.classList.remove('drop'); const k=e.dataTransfer.getData('text/plain'); if(BACKUPS[k]){ addonState(k).on=true; renderCalls(); playFlow(); toast('Backup added'); } });
 
 renderSources();
 update();

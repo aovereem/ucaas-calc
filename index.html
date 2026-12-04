@@ -130,6 +130,57 @@ button,input,select{font:inherit;color:inherit}
 .key[aria-pressed="true"]{background:var(--key);color:var(--key-ink);border-color:var(--key)}
 .key[aria-pressed="true"] .lamp{background:var(--lit);box-shadow:0 0 0 3px rgba(61,220,151,.25)}
 
+
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-top:14px}
+.tabs button{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:var(--radius-key);font-weight:700;font-size:14px;cursor:pointer;color:var(--ink-2)}
+.tabs button[aria-pressed="true"]{background:var(--key);color:var(--key-ink);border-color:var(--key)}
+
+/* Calling options view */
+.cf-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cf-head h2{font-size:15px;margin:0;font-weight:700}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.pathbtn{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:var(--radius-key);padding:10px 12px;cursor:pointer}
+.pathbtn b{font-size:14.5px}
+.pathbtn span{font-size:13px;color:var(--ink-2)}
+.pathbtn .amt{font-weight:800;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.pathbtn[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c);background:var(--surface)}
+.flow-sum{margin:0 0 14px;color:var(--ink-2);max-width:72ch}
+.stage{position:relative;display:grid;grid-template-columns:repeat(var(--hops),1fr);gap:8px;padding:28px 0 6px}
+.stage .wire{position:absolute;left:calc(100% / var(--hops) / 2);right:calc(100% / var(--hops) / 2);top:52px;height:3px;background:var(--line);border-radius:2px}
+.stage .wire i{position:absolute;inset:0;background:var(--c);transform-origin:left;transform:scaleX(0)}
+.stage.rev .wire i{transform-origin:right}
+.hop{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-width:0}
+.hop .node{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);transition:border-color .2s,transform .2s,background .2s}
+.hop .node svg{width:26px;height:26px;stroke:var(--ink-2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hop.lit .node{border-color:var(--c);transform:scale(1.08);background:var(--bg)}
+.hop.lit .node svg{stroke:var(--c)}
+.hop .t{font-weight:700;font-size:13.5px;line-height:1.25}
+.hop .r{font-size:12px;color:var(--ink-3);line-height:1.3}
+.hop .chip{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--add-bg);color:var(--add);white-space:nowrap}
+.hop .chip.free{background:var(--ok-bg);color:var(--ok)}
+.hop .chip.quote{background:var(--chk-bg);color:var(--chk)}
+.dot{position:absolute;top:44px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent);z-index:0;left:0;opacity:0}
+.dir-note{font-size:13px;color:var(--ink-2);margin:10px 0 0;min-height:1.4em}
+@media (max-width:700px){
+  .stage{grid-template-columns:1fr;gap:14px;padding-top:6px}
+  .stage .wire,.dot{display:none}
+  .hop{flex-direction:row;text-align:left;gap:12px}
+  .hop .node{flex:0 0 auto}
+}
+.facts{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
+.facts th,.facts td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-2);vertical-align:top}
+.facts thead th{font-size:13px;color:var(--ink-2);font-weight:700}
+.facts tbody th{font-weight:600;color:var(--ink-2);width:24%}
+.facts td.sel{background:var(--bg)}
+.facts-wrap{overflow-x:auto}
+.rate-box{border-top:1px solid var(--line-2);margin-top:14px;padding-top:12px}
+.rate-box h3{font-size:14px;margin:0 0 4px}
+.rate-box p{font-size:12.5px;color:var(--ink-3);margin:0 0 10px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.presets button{font-size:12.5px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px;cursor:pointer;font-weight:600}
+.presets button:hover{border-color:var(--ink-3)}
+
 /* Results */
 .results{min-width:0;display:flex;flex-direction:column;gap:16px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px 18px}
@@ -223,10 +274,14 @@ footer .fine{max-width:90ch;margin:0 0 16px}
 <header class="top">
   <div>
     <h1>Calling and contact center comparison</h1>
-    <p>Estimated list prices in US dollars. Choose what the customer needs and each platform moves to the plan that covers it.</p>
+    <p id="lede">Estimated list prices in US dollars. Choose what the customer needs and each platform moves to the plan that covers it.</p>
+    <nav class="tabs" aria-label="Views">
+      <button type="button" data-view="plans" aria-pressed="true">Plans and features</button>
+      <button type="button" data-view="calls" aria-pressed="false">Calling options</button>
+    </nav>
   </div>
   <div class="top-actions">
-    <div class="seg" role="group" aria-label="Billing term">
+    <div class="seg" role="group" aria-label="Billing term" id="billSeg">
       <button type="button" data-bill="ann" aria-pressed="true">Annual</button>
       <button type="button" data-bill="mon" aria-pressed="false">Month to month</button>
     </div>
@@ -235,6 +290,7 @@ footer .fine{max-width:90ch;margin:0 0 16px}
   </div>
 </header>
 
+<div id="viewPlans">
 <section class="lineup" aria-labelledby="lineupLabel">
   <div class="lineup-row" id="vendorChips"><span class="lineup-label" id="lineupLabel">Compare</span></div>
   <p class="hint" id="lineupHint"></p>
@@ -270,9 +326,51 @@ footer .fine{max-width:90ch;margin:0 0 16px}
   </section>
 </main>
 
+</div>
+
+<div id="viewCalls" hidden>
+<main class="layout">
+  <aside class="needs" aria-labelledby="cfTitle">
+    <h2 id="cfTitle">Call volume</h2>
+    <div class="counts">
+      <div class="field wide"><label for="cfUsers">Users with a phone number</label><input id="cfUsers" type="number" min="0" max="100000" inputmode="numeric"></div>
+      <div class="field"><label for="cfOut">Outgoing minutes per user each month</label><input id="cfOut" type="number" min="0" max="50000" step="50" inputmode="numeric"></div>
+      <div class="field"><label for="cfIn">Incoming minutes per user each month</label><input id="cfIn" type="number" min="0" max="50000" step="50" inputmode="numeric"></div>
+    </div>
+    <div id="cfRates"></div>
+  </aside>
+  <section class="results" aria-label="Calling options">
+    <div class="panel">
+      <div class="cf-head">
+        <h2 id="cfPick">How calls reach the phone network</h2>
+        <div class="seg" role="group" aria-label="Platform" id="cfPlatforms"></div>
+      </div>
+      <div class="paths" id="cfPaths"></div>
+    </div>
+    <div class="panel" id="cfFlow">
+      <div class="cf-head">
+        <h2 id="cfFlowTitle"></h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="seg" role="group" aria-label="Call direction">
+            <button type="button" data-dir="in" aria-pressed="true">Incoming call</button>
+            <button type="button" data-dir="out" aria-pressed="false">Outgoing call</button>
+          </div>
+          <button type="button" class="ghost" id="cfReplay">Play again</button>
+        </div>
+      </div>
+      <p class="flow-sum" id="cfSummary"></p>
+      <div class="stage" id="cfStage"></div>
+      <p class="dir-note" id="cfStep" aria-live="polite"></p>
+    </div>
+    <div class="panel race" id="cfCompare"></div>
+  </section>
+</main>
+</div>
+
 <footer>
   <h2>How these numbers work</h2>
-  <p class="fine">Prices are list prices (MSRP) from each vendor's public pricing pages, checked December 2026. Plans marked "Estimate" use the last published price or a widely reported figure because the vendor no longer posts one. Totals leave out taxes, regulatory fees, phone numbers beyond the first, hardware, setup, and per-minute usage unless a line says otherwise. Volume and multi-year agreements usually come in below list. Where a plan is quoted by the vendor, the total shows what can be counted and says "plus quote". Confirm final pricing and features with the vendor before you buy.</p>
+  <p class="fine" id="callsFine" hidden>Calling option totals cover the phone license and the phone service only. The Microsoft 365, Webex Suite or Zoom Workplace license, taxes, regulatory fees, number porting, hardware and setup are not included. Carrier rates you type in are used for this view only; they are not saved or shared in the link. Published example rates come from the carrier's own pricing page; most carriers quote, so confirm before you buy.</p>
+  <p class="fine" id="plansFine">Prices are list prices (MSRP) from each vendor's public pricing pages, checked December 2026. Plans marked "Estimate" use the last published price or a widely reported figure because the vendor no longer posts one. Totals leave out taxes, regulatory fees, phone numbers beyond the first, hardware, setup, and per-minute usage unless a line says otherwise. Volume and multi-year agreements usually come in below list. Where a plan is quoted by the vendor, the total shows what can be counted and says "plus quote". Confirm final pricing and features with the vendor before you buy.</p>
   <div class="srcs" id="sources"></div>
 </footer>
 
@@ -571,7 +669,7 @@ const VENDORS = [
 const M365 = {own:{n:'Already owned',p:0},bb:{n:'Business Basic',p:7},bs:{n:'Business Standard',p:14},bp:{n:'Business Premium',p:22},e3:{n:'Microsoft 365 E3',p:39},e5:{n:'Microsoft 365 E5',p:60}};
 const STATUS = {y:'Included',a:'Add-on',q:'Add-on, quoted',u:'Billed by usage',p:'Partner app',n:'Not offered',c:'Confirm with vendor',x:'Uses your phone system'};
 const MAX_LINEUP = 4;
-const DEFAULTS = {v:['dialpad','zoom','teams'],f:['dom','aa'],u:50,ca:0,a:0,mins:4000,b:'ann',m:'own'};
+const DEFAULTS = {v:['dialpad','zoom','teams'],f:['dom','aa'],u:50,ca:0,a:0,mins:4000,b:'ann',m:'own',view:'plans'};
 
 /* ---------- state ---------- */
 let state = loadState();
@@ -586,10 +684,11 @@ function loadState(){
   ['u','ca','a','mins'].forEach(k=>{ if(h.has(k)){ const n=parseInt(h.get(k),10); if(!isNaN(n)&&n>=0) s[k]=n; } });
   if(h.get('b')==='mon') s.b='mon';
   if(h.has('m') && M365[h.get('m')]) s.m=h.get('m');
+  if(h.get('view')==='calls') s.view='calls';
   return s;
 }
 function saveState(){
-  const p = new URLSearchParams({v:state.v.join(','),f:state.f.join(','),u:state.u,ca:state.ca,a:state.a,mins:state.mins,b:state.b,m:state.m});
+  const p = new URLSearchParams({v:state.v.join(','),f:state.f.join(','),u:state.u,ca:state.ca,a:state.a,mins:state.mins,b:state.b,m:state.m,view:state.view});
   history.replaceState(null,'','#'+p.toString());
 }
 
@@ -881,7 +980,8 @@ function animateTotals(){
 }
 
 function renderSources(){
-  $('sources').innerHTML = VENDORS.map(v=>`<div><b>${esc(v.name)}</b>${v.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div>`).join('');
+  $('sources').innerHTML = VENDORS.map(v=>`<div><b>${esc(v.name)}</b>${v.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div>`).join('')
+    + `<div><b>Calling options</b>${CALL_SRC.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div>`;
 }
 
 function update(){
@@ -917,8 +1017,336 @@ $('copyLink').addEventListener('click',async()=>{
 let toastT;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1800); }
 
+
+/* =========================================================================
+   Calling options view: how calls reach the phone network, and what each
+   route costs. Carrier rates typed in here are kept in memory only.
+   ========================================================================= */
+const ICON = {
+  person:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  pstn:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+  carrier:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="2"/><path d="M12 9v12M8 21h8M7 3.5a7 7 0 0 0 0 7M17 3.5a7 7 0 0 1 0 7"/></svg>',
+  sbc:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h10M14.5 9.5 17 12l-2.5 2.5M9.5 9.5 7 12l2.5 2.5"/></svg>',
+  cloud:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/></svg>'
+};
+const SIP_PRESETS = [
+  {label:'Telnyx pay as you go',name:'Telnyx',pu:0,out:0.005,inn:0.0032,num:1.5,src:'https://telnyx.com/pricing/elastic-sip'},
+  {label:'IPComms',name:'IPComms',pu:0,out:0.010,inn:0.009,num:1.5,src:'https://ipcomms.net/learn/price-matching'}
+];
+const OC_PRESETS = [
+  {label:'Atlantech, $10 per user unlimited',name:'Atlantech',pu:10,out:0,inn:0,num:0,src:'https://www.atlantech.net/faq/microsoft-teams-operator-connect/how-much-does-operator-connect-cost'}
+];
+const BLANK = {name:'',pu:0,out:0,inn:0,num:0};
+
+const CALLS = {
+  teams:{ name:'Microsoft Teams', c:'#4B53BC', cloud:'Teams Phone',
+    paths:[
+      { id:'cp', name:'Microsoft Calling Plan', blurb:'Microsoft is the phone company',
+        summary:'Microsoft supplies the numbers and the calling minutes. One bill and one support line. Outgoing minutes are shared across users: 3,000 per user each month in the US.',
+        license:{label:'Teams Phone with Calling Plan',pu:17},
+        plan:{type:'pool',pool:3000,rate:0.03,label:'Minutes past the shared pool',note:'Billed at about $0.03 a minute in the US'},
+        hops:[{k:'caller'},{k:'pstn'},{k:'carrier',t:'Microsoft Calling Plan',r:'Microsoft is the carrier',chip:'plan'},{k:'cloud',chip:'license'},{k:'user'}],
+        facts:{co:'Microsoft',eq:'None',e911:'Microsoft',num:'New from Microsoft, or move existing numbers to Microsoft',setup:'Fastest. Done in the Teams admin center',fit:'Straightforward domestic calling in countries where Calling Plans are sold'} },
+      { id:'payg', name:'Microsoft Pay-As-You-Go', blurb:'Microsoft, billed per minute',
+        summary:'Same as the Calling Plan, but no minutes are included. Every outgoing minute is billed. Incoming calls are not charged.',
+        license:{label:'Teams Phone with Pay-As-You-Go',pu:13},
+        plan:{type:'payg',rate:0.03,label:'Outgoing minutes',note:'About $0.03 a minute to US numbers'},
+        hops:[{k:'caller'},{k:'pstn'},{k:'carrier',t:'Microsoft Pay-As-You-Go',r:'Microsoft is the carrier',chip:'plan'},{k:'cloud',chip:'license'},{k:'user'}],
+        facts:{co:'Microsoft',eq:'None',e911:'Microsoft',num:'New from Microsoft, or move existing numbers to Microsoft',setup:'Fastest. Done in the Teams admin center',fit:'Light callers who make few outgoing calls'} },
+      { id:'oc', name:'Operator Connect', blurb:'A carrier plugs straight into Teams', carrier:'oc',
+        summary:'A Microsoft-certified carrier connects its network directly to Teams and runs the equipment. You pick the carrier in the Teams admin center and pay the carrier for calling.',
+        license:{label:'Teams Phone Standard',pu:10},
+        hops:[{k:'caller'},{k:'pstn'},{k:'carrier',t:'Your carrier',r:'Certified Operator Connect carrier',chip:'carrier'},{k:'cloud',chip:'license'},{k:'user'}],
+        facts:{co:'The carrier you choose',eq:'None. The carrier runs it',e911:'The carrier',num:'Stay with or move to the carrier',setup:'Fast. Carrier is picked in the Teams admin center',fit:'Keeping a preferred carrier, or better rates, without running equipment'} },
+      { id:'dr', name:'Direct Routing', blurb:'Your own lines through an SBC', carrier:'sip', sbc:true,
+        summary:'Any SIP trunk carrier connects to Teams through a session border controller (SBC). The SBC can sit in your data center or be hosted as a service. Most control, most to manage.',
+        license:{label:'Teams Phone Standard',pu:10},
+        hops:[{k:'caller'},{k:'pstn'},{k:'carrier',t:'SIP trunk carrier',r:'Any carrier you choose',chip:'carrier'},{k:'sbc',t:'Session border controller',r:'Yours, or hosted',chip:'sbc'},{k:'cloud',chip:'license'},{k:'user'}],
+        facts:{co:'Any SIP trunk carrier',eq:'Session border controller, on site or hosted',e911:'You and the carrier. You set up locations and routing',num:'Stay with your current carrier',setup:'Most work. Needs voice engineering',fit:'Complex routing, existing phone systems, or countries without Calling Plans'} }
+    ]},
+  webex:{ name:'Cisco Webex', c:'#00A0D1', cloud:'Webex Calling',
+    paths:[
+      { id:'ccp_cisco', name:'Cisco Calling Plan', blurb:'Cisco is the phone company',
+        summary:'Cisco supplies the numbers and domestic calling with the Webex license. One bill through Cisco or your partner.',
+        license:{label:'Webex Call',pu:15.30,note:'Online list price, which includes Cisco calling'},
+        hops:[{k:'caller'},{k:'pstn'},{k:'carrier',t:'Cisco Calling Plan',r:'Cisco is the carrier',chip:'included'},{k:'cloud',chip:'license'},{k:'user'}],
+        facts:{co:'Cisco',eq:'None',e911:'Cisco',num:'New from Cisco, or move existing numbers to Cisco',setup:'Fastest. Done in Control Hub',fit:'Straightforward calling in countries where Cisco Calling Plans are sold'} },
+      { id:'ccp', name:'Cloud Connected PSTN', blurb:'A certified provider plugs into Webex', carrier:'byoc',
+        summary:'A Cisco-certified calling provider connects its network to the Webex cloud. No equipment on site. You pay the provider for calling.',
+        license:{label:'Webex Calling license',pu:15.30,est:true,note:'Shown at the online list price; partner pricing without Cisco calling may be lower'},
+        hops:[{k:'caller'},{k:'pstn'},{k:'carrier',t:'Certified provider',r:'Cloud Connected PSTN',chip:'carrier'},{k:'cloud',chip:'license'},{k:'user'}],
+        facts:{co:'The certified provider you choose',eq:'None. The provider runs it',e911:'The provider',num:'Stay with or move to the provider',setup:'Fast. Provider connects to your Webex organization',fit:'Keeping a preferred provider without running equipment'} },
+      { id:'lgw', name:'Local Gateway', blurb:'Your own lines through a Cisco router', carrier:'sip', sbc:true,
+        summary:'Your SIP trunk or phone circuits connect to Webex through a Cisco router at your site. Works alongside an existing phone system during a move.',
+        license:{label:'Webex Calling license',pu:15.30,est:true,note:'Shown at the online list price; partner pricing without Cisco calling may be lower'},
+        hops:[{k:'caller'},{k:'pstn'},{k:'carrier',t:'SIP trunk carrier',r:'Any carrier you choose',chip:'carrier'},{k:'sbc',t:'Local gateway',r:'Cisco router at your site',chip:'sbc'},{k:'cloud',chip:'license'},{k:'user'}],
+        facts:{co:'Any SIP trunk or circuit provider',eq:'Cisco router at each site that uses it',e911:'You and the carrier',num:'Stay with your current carrier',setup:'Most work. Needs voice engineering',fit:'Existing circuits, sites with an older phone system, global sites'} }
+    ]},
+  zoom:{ name:'Zoom', c:'#0B5CFF', cloud:'Zoom Phone',
+    paths:[
+      { id:'native', name:'Zoom native calling', blurb:'Zoom is the phone company',
+        summary:'Zoom supplies the numbers and unlimited US and Canada calling. A metered plan is also sold for light callers.',
+        license:{label:'Zoom Phone US and Canada Unlimited',pu:16},
+        hops:[{k:'caller'},{k:'pstn'},{k:'carrier',t:'Zoom native calling',r:'Zoom is the carrier',chip:'included'},{k:'cloud',chip:'license'},{k:'user'}],
+        facts:{co:'Zoom',eq:'None',e911:'Zoom',num:'New from Zoom, or move existing numbers to Zoom',setup:'Fastest. Done in the Zoom admin portal',fit:'Straightforward calling in the 48+ countries Zoom covers'} },
+      { id:'pe', name:'Provider Exchange', blurb:'A provider connects in Zoom’s cloud', carrier:'byoc',
+        summary:'Bring your own carrier without hardware. The provider connects to Zoom’s cloud, and numbers are managed through the provider’s app in the Zoom Marketplace.',
+        license:{label:'Zoom Phone license for your own carrier',pu:10,est:true,note:'Estimated at the base Zoom Phone price; confirm with Zoom'},
+        hops:[{k:'caller'},{k:'pstn'},{k:'carrier',t:'Your provider',r:'Connected in Zoom’s cloud',chip:'carrier'},{k:'cloud',chip:'license'},{k:'user'}],
+        facts:{co:'The provider you choose',eq:'None. The provider runs it',e911:'The provider',num:'Stay with or move to the provider',setup:'Fast. Provider app from the Zoom Marketplace',fit:'Keeping a preferred carrier without running equipment'} },
+      { id:'prem', name:'Premises peering', blurb:'Your own lines through an SBC', carrier:'sip', sbc:true,
+        summary:'Your SIP carrier connects to Zoom through your own session border controller. Most control, most to manage.',
+        license:{label:'Zoom Phone license for your own carrier',pu:10,est:true,note:'Estimated at the base Zoom Phone price; confirm with Zoom'},
+        hops:[{k:'caller'},{k:'pstn'},{k:'carrier',t:'SIP trunk carrier',r:'Any carrier you choose',chip:'carrier'},{k:'sbc',t:'Session border controller',r:'At your site',chip:'sbc'},{k:'cloud',chip:'license'},{k:'user'}],
+        facts:{co:'Any SIP trunk carrier',eq:'Session border controller at your site',e911:'You and the carrier',num:'Stay with your current carrier',setup:'Most work. Needs voice engineering',fit:'Existing carrier contracts and on-site requirements'} }
+    ]}
+};
+const FACT_ROWS = [['co','Phone company'],['eq','Equipment you run'],['e911','Who handles 911'],['num','Phone numbers'],['setup','Setup'],['fit','Good fit']];
+const CALL_SRC = [['Teams Calling Plans','https://learn.microsoft.com/en-us/microsoftteams/calling-plans-for-office-365'],['Webex Calling PSTN options','https://help.webex.com/en-us/article/n0xb944/Call-routing-options-in-Webex-Calling'],['Zoom Phone Provider Exchange','https://www.zoom.com/en/products/voip-phone/features/provider-exchange/'],['Telnyx SIP pricing','https://telnyx.com/pricing/elastic-sip'],['IPComms SIP pricing','https://ipcomms.net/learn/price-matching'],['Atlantech Operator Connect','https://www.atlantech.net/faq/microsoft-teams-operator-connect/how-much-does-operator-connect-cost']];
+
+/* In-memory only: never written to the URL */
+const cf = {plat:'teams', path:'cp', dir:'in', users:50, out:300, inn:300, rates:{}, sbc:{}};
+function rateKey(){ return cf.plat+':'+cf.path; }
+function ratesFor(plat,p){
+  const k=plat+':'+p.id;
+  if(!cf.rates[k]) cf.rates[k] = Object.assign({}, p.carrier==='oc'?OC_PRESETS[0]:p.carrier==='sip'?SIP_PRESETS[0]:BLANK);
+  return cf.rates[k];
+}
+function sbcFor(plat,p){ const k=plat+':'+p.id; return cf.sbc[k]||0; }
+
+function pathCost(plat,p){
+  const U=cf.users, O=cf.out, I=cf.inn, lines=[];
+  let needsQuote=false;
+  lines.push({label:p.license.label,calc:`${num(U)} users at ${money(p.license.pu,2)}`,amt:U*p.license.pu});
+  if(p.plan && p.plan.type==='pool'){
+    const over=Math.max(0,U*O-U*p.plan.pool);
+    lines.push({label:p.plan.label,calc:over?`${num(over)} minutes at about ${money(p.plan.rate,3)}`:`Within the ${num(U*p.plan.pool)}-minute shared pool`,amt:over*p.plan.rate});
+  }
+  if(p.plan && p.plan.type==='payg') lines.push({label:p.plan.label,calc:`${num(U*O)} minutes at about ${money(p.plan.rate,3)}`,amt:U*O*p.plan.rate});
+  if(p.carrier){
+    const r=ratesFor(plat,p), nm=r.name||'Carrier';
+    const any = r.pu||r.out||r.inn||r.num;
+    if(!any){ needsQuote=true; lines.push({label:`${nm} service`,calc:'Enter the provider’s quote on the left',amt:null}); }
+    else {
+      if(r.pu) lines.push({label:`${nm} service`,calc:`${num(U)} users at ${money(r.pu,2)}`,amt:U*r.pu});
+      if(r.out) lines.push({label:`${nm} outgoing minutes`,calc:`${num(U*O)} minutes at ${money(r.out,4)}`,amt:U*O*r.out});
+      if(r.inn) lines.push({label:`${nm} incoming minutes`,calc:`${num(U*I)} minutes at ${money(r.inn,4)}`,amt:U*I*r.inn});
+      if(r.num) lines.push({label:'911 service per number',calc:`${num(U)} numbers at ${money(r.num,2)}`,amt:U*r.num});
+    }
+  }
+  if(p.sbc){
+    const s=sbcFor(plat,p);
+    lines.push({label:p.hops.find(h=>h.k==='sbc').t,calc:s?`${num(U)} users at ${money(s,2)}`:'Not counted. Enter a cost on the left',amt:s?U*s:null});
+    if(!s) needsQuote=true;
+  }
+  const total=lines.reduce((a,l)=>a+(l.amt||0),0);
+  const mins=U*(O+I);
+  return {lines,total,needsQuote,perMin: mins? total/mins : 0};
+}
+
+function chipFor(plat,p,h){
+  if(h.chip==='license') return {cls:'',t:`${money(p.license.pu,2)} per user`};
+  if(h.chip==='included') return {cls:'free',t:'Calling included'};
+  if(h.chip==='plan') return p.plan.type==='pool'?{cls:'free',t:`${num(p.plan.pool)} min per user`}:{cls:'',t:`~${money(p.plan.rate,2)} per min`};
+  if(h.chip==='carrier'){
+    const r=ratesFor(plat,p);
+    if(!(r.pu||r.out||r.inn)) return {cls:'quote',t:'Quoted'};
+    if(r.pu && !r.out) return {cls:'',t:`${money(r.pu,2)} per user`};
+    return {cls:'',t:`${money(r.out,4)} per min out`};
+  }
+  if(h.chip==='sbc'){ const s=sbcFor(plat,p); return s?{cls:'',t:`${money(s,2)} per user`}:{cls:'quote',t:'Enter cost'}; }
+  return null;
+}
+function hopTitle(plat,p,h){
+  const P=CALLS[plat];
+  if(h.k==='caller') return ['Outside caller','A customer or vendor'];
+  if(h.k==='pstn') return ['Phone network','Public phone network'];
+  if(h.k==='cloud') return [P.cloud,'Call rules, menus, queues'];
+  if(h.k==='user') return ['Your user','Desk phone, computer or mobile'];
+  let t=h.t;
+  if(h.k==='carrier' && p.carrier){ const r=ratesFor(plat,p); if(r.name) t=r.name; }
+  return [t,h.r];
+}
+function hopSay(plat,p,h,dir){
+  const P=CALLS[plat], name=hopTitle(plat,p,h)[0];
+  const sbcHop=p.hops.find(x=>x.k==='sbc');
+  if(dir==='in'){
+    return {caller:'A customer dials your company number.',
+      pstn:'The phone network looks up which carrier holds that number.',
+      carrier:`${name} holds the number and hands the call ${sbcHop?'to your '+sbcHop.t.toLowerCase():'straight to '+P.cloud}.`,
+      sbc:`The ${name.toLowerCase()} secures the call and passes it to ${P.cloud}.`,
+      cloud:`${P.cloud} applies your call rules: menus, queues and forwarding.`,
+      user:'The call rings on the user’s desk phone, computer or mobile.'}[h.k];
+  }
+  return {user:`A user dials an outside number in ${P.cloud}.`,
+    cloud:`${P.cloud} checks the dial plan and picks the route.`,
+    sbc:`The ${name.toLowerCase()} hands the call to your SIP carrier.`,
+    carrier:`${name} carries the call onto the phone network${p.plan&&p.plan.type==='payg'?' and bills the minute':''}.`,
+    pstn:'The phone network connects to the number dialed.',
+    caller:'The outside phone rings.'}[h.k];
+}
+
+/* ---------- render ---------- */
+function renderCalls(){
+  const P=CALLS[cf.plat];
+  if(!P.paths.some(p=>p.id===cf.path)) cf.path=P.paths[0].id;
+  const p=P.paths.find(x=>x.id===cf.path);
+  $('cfUsers').value=cf.users; $('cfOut').value=cf.out; $('cfIn').value=cf.inn;
+
+  $('cfPlatforms').innerHTML = Object.entries(CALLS).map(([id,x])=>`<button type="button" data-plat="${id}" aria-pressed="${id===cf.plat}">${esc(x.name)}</button>`).join('');
+  $('cfPlatforms').querySelectorAll('button').forEach(b=>b.onclick=()=>{ cf.plat=b.dataset.plat; cf.path=CALLS[cf.plat].paths[0].id; renderCalls(); playFlow(); });
+
+  const costs = P.paths.map(x=>({p:x,c:pathCost(cf.plat,x)}));
+  $('cfPaths').style.setProperty('--c',P.c);
+  $('cfPaths').innerHTML = costs.map(({p:x,c})=>`<button type="button" class="pathbtn" data-path="${x.id}" aria-pressed="${x.id===cf.path}">
+      <b>${esc(x.name)}</b><span>${esc(x.blurb)}</span>
+      <span class="amt">${money(c.total)}${c.needsQuote?' plus quote':''}<span style="font-weight:500;color:var(--ink-3);font-size:12.5px"> a month</span></span></button>`).join('');
+  $('cfPaths').querySelectorAll('button').forEach(b=>b.onclick=()=>{ cf.path=b.dataset.path; renderCalls(); playFlow(); });
+
+  /* flow */
+  $('cfFlow').style.setProperty('--c',P.c);
+  $('cfFlowTitle').textContent = `${P.name}: ${p.name}`;
+  $('cfSummary').textContent = p.summary;
+  const hops=p.hops;
+  const stage=$('cfStage');
+  stage.style.setProperty('--hops',hops.length);
+  stage.innerHTML = `<div class="wire" aria-hidden="true"><i></i></div><div class="dot" aria-hidden="true"></div>` + hops.map((h,i)=>{
+    const [t,r]=hopTitle(cf.plat,p,h), ch=chipFor(cf.plat,p,h);
+    const ic={caller:'person',user:'person',pstn:'pstn',carrier:'carrier',sbc:'sbc',cloud:'cloud'}[h.k];
+    return `<div class="hop" data-i="${i}"><div class="node">${ICON[ic]}</div><div class="t">${esc(t)}</div><div class="r">${esc(r)}</div>${ch?`<span class="chip ${ch.cls}">${esc(ch.t)}</span>`:''}</div>`;
+  }).join('');
+  document.querySelectorAll('[data-dir]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dir===cf.dir));
+
+  /* rates panel */
+  renderRates(p);
+
+  /* compare */
+  const max=Math.max(1,...costs.map(x=>x.c.total));
+  const priced=costs.filter(x=>!x.c.needsQuote);
+  const low=priced.length>1?priced.reduce((a,b)=>b.c.total<a.c.total?b:a):null;
+  const sel=costs.find(x=>x.p.id===cf.path);
+  let html=`<h2>Estimated monthly cost by route<span>${num(cf.users)} users, ${num(cf.out)} outgoing and ${num(cf.inn)} incoming minutes each</span></h2>`;
+  html+=costs.map(x=>`<div class="bar-row${x===low?' low':''}" style="--c:${P.c}">
+      <div class="bar-name">${esc(x.p.name)}</div>
+      <div class="bar-track" aria-hidden="true"><div class="bar-fill${x.c.needsQuote?' quote':''}" data-w="${x.c.total/max*100}"></div></div>
+      <div class="bar-val num">${money(x.c.total)}${x.c.needsQuote?'<small>plus quote</small>':`<small>${money(x.c.perMin,3)} a minute</small>`}</div>
+    </div>`).join('');
+  html+=`<details class="cost" open style="padding-left:0;padding-right:0"><summary>Cost breakdown: ${esc(sel.p.name)}</summary><table class="lines">${sel.c.lines.map(l=>`<tr><td>${esc(l.label)}<span class="calc">${esc(l.calc)}</span></td><td class="num">${l.amt===null?'Quote':money(l.amt)}</td></tr>`).join('')}</table>${sel.p.license.note?`<p style="font-size:12.5px;color:var(--ink-3);margin:6px 0 0">${esc(sel.p.license.note)}</p>`:''}</details>`;
+  html+=`<div class="facts-wrap"><table class="facts"><thead><tr><th scope="col"><span class="vh">Topic</span></th>${P.paths.map(x=>`<th scope="col">${esc(x.name)}</th>`).join('')}</tr></thead><tbody>${FACT_ROWS.map(([k,l])=>`<tr><th scope="row">${l}</th>${P.paths.map(x=>`<td class="${x.id===cf.path?'sel':''}">${esc(x.facts[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  $('cfCompare').innerHTML=html;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ $('cfCompare').querySelectorAll('.bar-fill').forEach(el=>el.style.width=el.dataset.w+'%'); }));
+}
+
+function renderRates(p){
+  const box=$('cfRates');
+  if(!p.carrier && !p.sbc){
+    box.innerHTML=`<div class="rate-box"><h3>Calling rates</h3><p>${esc(CALLS[cf.plat].name)} sets these rates. Nothing to enter for this route.</p></div>`;
+    return;
+  }
+  const r=p.carrier?ratesFor(cf.plat,p):null;
+  const presets = p.carrier==='oc'?OC_PRESETS:p.carrier==='sip'?SIP_PRESETS:[];
+  const kindLabel = {oc:'Operator Connect carrier',sip:'SIP trunk carrier',byoc:'Calling provider'}[p.carrier];
+  let html='';
+  if(r){
+    html+=`<div class="rate-box"><h3>${kindLabel}</h3><p>Type a quote while you talk. These numbers are not saved or shared in the link.</p>
+      <div class="counts">
+        <div class="field wide"><label for="rName">Carrier name</label><input id="rName" type="text" value="${esc(r.name)}" placeholder="For example, the carrier's name" style="font-weight:600;font-size:15px"></div>
+        <div class="field"><label for="rPu">Per user each month</label><input id="rPu" type="number" min="0" step="0.01" value="${r.pu}"></div>
+        <div class="field"><label for="rNum">911 per number each month</label><input id="rNum" type="number" min="0" step="0.01" value="${r.num}"></div>
+        <div class="field"><label for="rOut">Per outgoing minute</label><input id="rOut" type="number" min="0" step="0.0001" value="${r.out}"></div>
+        <div class="field"><label for="rIn">Per incoming minute</label><input id="rIn" type="number" min="0" step="0.0001" value="${r.inn}"></div>
+      </div>
+      <div class="presets">${presets.map((x,i)=>`<button type="button" data-preset="${i}">Use published rate: ${esc(x.label)}</button>`).join('')}<button type="button" data-preset="clear">Clear</button></div></div>`;
+  }
+  if(p.sbc){
+    const sh=p.hops.find(h=>h.k==='sbc');
+    html+=`<div class="rate-box"><h3>${esc(sh.t)}</h3><p>Hardware, licenses or a hosted service, spread per user each month.</p>
+      <div class="field"><label for="rSbc">Per user each month</label><input id="rSbc" type="number" min="0" step="0.01" value="${sbcFor(cf.plat,p)}"></div></div>`;
+  }
+  box.innerHTML=html;
+  const k=rateKey();
+  const bind=(id,key,isText)=>{ const el=$(id); if(!el) return; el.addEventListener('input',()=>{
+      const v = isText ? el.value : Math.max(0,parseFloat(el.value)||0);
+      if(key==='sbc') cf.sbc[k]=v; else cf.rates[k][key]=v;
+      refreshCallsKeepFocus(id);
+    }); };
+  bind('rName','name',true); bind('rPu','pu'); bind('rNum','num'); bind('rOut','out'); bind('rIn','inn'); bind('rSbc','sbc');
+  box.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+    cf.rates[k] = b.dataset.preset==='clear' ? Object.assign({},BLANK) : Object.assign({},presets[+b.dataset.preset]);
+    renderCalls(); playFlow(); toast(b.dataset.preset==='clear'?'Carrier rates cleared':'Published rate loaded');
+  });
+}
+function refreshCallsKeepFocus(id){
+  const el=$(id), pos=el.selectionStart;
+  renderCalls();
+  const n=$(id); if(n){ n.focus(); try{ if(n.type==='text') n.setSelectionRange(pos,pos); }catch(_){} }
+  litAll();
+}
+
+/* ---------- animation ---------- */
+let flowToken=0;
+function litAll(){ flowToken++; const st=$('cfStep'); if(st) st.textContent=''; const d=document.querySelector('#cfStage .dot'); if(d) d.style.opacity='0'; document.querySelectorAll('#cfStage .hop').forEach(h=>h.classList.add('lit')); const w=document.querySelector('#cfStage .wire i'); if(w) w.style.transform='scaleX(1)'; }
+function playFlow(){
+  const token=++flowToken;
+  const P=CALLS[cf.plat], p=P.paths.find(x=>x.id===cf.path);
+  const stage=$('cfStage'), hops=[...stage.querySelectorAll('.hop')], dot=stage.querySelector('.dot'), wire=stage.querySelector('.wire i');
+  stage.classList.toggle('rev',cf.dir==='out');
+  const order = cf.dir==='in' ? hops.map((_,i)=>i) : hops.map((_,i)=>hops.length-1-i);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-width:700px)').matches;
+  hops.forEach(h=>h.classList.remove('lit'));
+  if(reduce){ litAll(); $('cfStep').textContent=order.map(i=>hopSay(cf.plat,p,p.hops[i],cf.dir)).join(' '); return; }
+  const center = el => el.offsetLeft + el.offsetWidth/2;
+  const w0=center(hops[0]), w1=center(hops[hops.length-1]);
+  dot.style.transition='none'; dot.style.left=center(hops[order[0]])+'px'; dot.style.opacity='1';
+  wire.style.transition='none'; wire.style.transform='scaleX(0)';
+  let step=0;
+  const go=()=>{
+    if(token!==flowToken) return;
+    const i=order[step];
+    hops[i].classList.add('lit');
+    $('cfStep').textContent=hopSay(cf.plat,p,p.hops[i],cf.dir);
+    const frac = cf.dir==='in' ? (center(hops[i])-w0)/(w1-w0) : (w1-center(hops[i]))/(w1-w0);
+    wire.style.transition='transform .7s ease'; wire.style.transform=`scaleX(${frac})`;
+    step++;
+    if(step>=order.length) return;
+    setTimeout(()=>{
+      if(token!==flowToken) return;
+      dot.style.transition='left .7s cubic-bezier(.4,0,.2,1)';
+      dot.style.left=center(hops[order[step]])+'px';
+      setTimeout(go,700);
+    },1100);
+  };
+  requestAnimationFrame(()=>requestAnimationFrame(go));
+}
+
+/* ---------- view switching ---------- */
+function setView(v){
+  state.view=v;
+  $('viewPlans').hidden = v!=='plans';
+  $('viewCalls').hidden = v!=='calls';
+  $('billSeg').hidden = v!=='plans';
+  $('copyLink').hidden = v!=='plans';
+  $('reset').hidden = v!=='plans';
+  $('plansFine').hidden = v!=='plans';
+  $('callsFine').hidden = v!=='calls';
+  $('lede').textContent = v==='plans'
+    ? 'Estimated list prices in US dollars. Choose what the customer needs and each platform moves to the plan that covers it.'
+    : 'How a call travels from the phone network to your users on each route, and what each route costs.';
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+  saveState();
+  if(v==='calls'){ if(!cf.started){ cf.users=state.u||50; cf.started=true; } renderCalls(); playFlow(); }
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>{ cf.dir=b.dataset.dir; renderCalls(); playFlow(); }));
+$('cfReplay').addEventListener('click',()=>{ renderCalls(); playFlow(); });
+[['cfUsers','users'],['cfOut','out'],['cfIn','inn']].forEach(([id,key])=>{
+  $(id).addEventListener('input',e=>{ const n=parseInt(e.target.value,10); cf[key]=isNaN(n)||n<0?0:n; refreshCallsKeepFocus(id); });
+});
+let rsT; window.addEventListener('resize',()=>{ clearTimeout(rsT); rsT=setTimeout(()=>{ if(state.view==='calls'){ renderCalls(); litAll(); } },200); });
+
 renderSources();
 update();
+setView(state.view);
 </script>
 </body>
 </html>

@@ -81,3 +81,12 @@ Cells set to `'c'` are features the public pages do not settle. Partner reps (Di
 - Update a price: edit `ann` / `mon` on the tier in `VENDORS`.
 - Add a feature: add to `FEATURES`, then set its status in each vendor's `base` or tiers (missing = `'c'`).
 - Add a vendor: add an object to `VENDORS` following the schema; it appears in the lineup automatically.
+
+## Calling options view
+
+Second tab ("Calling options", hash `view=calls`). Shows how a call travels on each PSTN route and what each route costs.
+
+- `CALLS`: per platform (Teams, Webex, Zoom), a list of `paths`. Each path has `license` (per-user price), optional `plan` (`pool` with shared minutes and overage rate, or `payg` per-minute), optional `carrier` (`'oc'`, `'sip'`, `'byoc'`), optional `sbc:true`, `hops` for the animated diagram, and `facts` for the comparison table.
+- `OC_PRESETS` / `SIP_PRESETS`: published carrier rates that can be loaded with one click. Only add rates the carrier publishes on its own site.
+- Carrier rates typed in during a call live in the in-memory `cf` object only. They are never written to the URL, the repo, or storage. Keep it that way: partner rate cards must not end up in this public repo.
+- Rates used (Dec 2026): Teams PAYG and Calling Plan overage about $0.03/min US; Zoom Unlimited $16; Webex Call $15.30; Zoom BYOC license estimated at $10. Telnyx $0.005 out / $0.0032 in / $1.50 911 per number; IPComms $0.010 / $0.009 / $1.50; Atlantech Operator Connect $10/user unlimited domestic.

@@ -1,154 +1,83 @@
-# CLAUDE.md — UCaaS MSRP Calculator
+# CLAUDE.md: Calling and Contact Center Comparison
 
 ## Project overview
 
-Single-file static web app for comparing UCaaS calling plan MSRPs across major platforms. Designed for use in sales conversations to quickly estimate and compare licensing costs based on user count, common area phones, billing cycle, and calling scope.
+Single-file static web app that compares estimated list prices (MSRP) for UCaaS and CCaaS platforms. Built to be shown on a screen share: the seller toggles the features a customer mentions and each platform moves to the cheapest plan that covers them, with an updated monthly estimate, feature status, and notes.
 
-No build tools. No framework. No dependencies. Everything lives in `index.html`.
+No build tools, no framework, no dependencies. Everything lives in `index.html`. The only external request is the Public Sans web font from Google Fonts.
 
----
+Note: this file and the repo are public on GitHub. Do not put anything confidential here (partner discounts, internal notes).
 
 ## Environment
 
-- **Deployment:** Cloudflare Pages (free tier, drag-and-drop or GitHub-connected)
-- **Runtime:** Static HTML/CSS/JS — no server, no backend, no API calls
-- **Dev preview:** Open `index.html` directly in a browser — no local server needed
-- **Repo:** GitHub (private), main branch auto-deploys to Cloudflare Pages on push
+- Deployment: Cloudflare Pages, GitHub-connected. `main` deploys to overeem.work; other branches get preview URLs.
+- Dev preview: open `index.html` in a browser.
 
----
+## Writing rules for anything a customer sees
 
-## File structure
+- No em dashes anywhere, including code comments.
+- Plain language. Name things by what they do. No invented terms.
+- Every claim about a vendor should be defensible from the source links. When unsure, use status `'c'` (Confirm with vendor) rather than guessing.
 
-```
-ucaas-calculator/
-├── index.html     # Entire application — markup, styles, data, logic
-├── README.md      # Deployment instructions (GitHub + Cloudflare Pages)
-└── CLAUDE.md      # This file — gitignored, not deployed
-```
+## Architecture (inside `index.html`)
 
----
+- `FEATURES`: every toggle. `s:'uc'` features are priced per user, `s:'cc'` per agent. `g` is the panel group.
+- `VENDORS`: all pricing and feature data (schema below).
+- `pickTier()`: for a product, scores each tier against the selected features and picks the highest score, then the lowest cost. Score: included or priced add-on = 1, quoted add-on = 0.9, usage-billed = 0.5, partner/not offered/confirm = 0.
+- `compute()`: builds cost lines, statuses and flags for one vendor.
+- `render*()`: race bars, "what changed" strip, vendor columns, sources.
+- State lives in the URL hash (`v`, `f`, `u`, `ca`, `a`, `mins`, `b`, `m`).
 
-## Architecture
+## Vendor schema
 
-Everything is in `index.html`. There are three logical sections:
-
-### 1. `<style>` block
-- Uses CSS custom properties (`--bg`, `--text`, `--border`, etc.) for theming
-- Full dark mode support via `@media (prefers-color-scheme: dark)`
-- No external stylesheets, no utility framework
-- Tier badge colors (`.t-entry`, `.t-mid`, `.t-pro`, `.t-ent`) are hardcoded hex with dark mode overrides
-
-### 2. HTML markup
-- Config card: user count, CA phone count, billing toggle, scope toggle, tier filter
-- Summary metrics grid (`#summaryGrid`) — rendered by JS
-- Matrix table (`#tableBody`) — rendered by JS
-- Source links card — static HTML
-
-### 3. `<script>` block
-- `PLANS` array — the entire pricing dataset (see below)
-- `calc()` — reads inputs, builds `tableRows`, calls `updateSummary()` and `renderTable()`
-- `renderTable()` — filters by tier, sorts, renders HTML into `#tableBody`
-- `updateSummary()` — computes min/max/avg across non-quote rows, renders `#summaryGrid`
-- `setScope()` / `setTier()` — toggle handlers
-
----
-
-## Pricing data (`PLANS` array)
-
-Each provider entry:
 ```js
 {
-  provider: 'Provider Name',
-  dot: '#hexcolor',        // color dot in table rows
-  plans: [ ...plan objects ]
+  id:'zoom', name:'Zoom', c:'#0B5CFF',
+  ccOnly:true,                    // optional: contact center platform with no phone system
+  uc:{ product:'Zoom Phone',
+       mon:'nce' | 'same',        // optional: monthly = annual x 1.2 (Microsoft NCE) or same as annual
+       base:{feature:status},     // defaults for every tier
+       tiers:[{ id, name, ann, mon, est, quote, maxUsers, minUsers, minSeats, annualOnly,
+                vol:[{min:20, ann, mon}],   // volume price breaks
+                usage:0.0402,               // per-minute rate (Amazon Connect)
+                f:{feature:status} }] },
+  ca:{ann:8,label,note},          // optional dedicated common area license; otherwise entry tier rate is used
+  cc:{ product, tiers:[...] },
+  notes:[{t, when:[features], cc:true, bill:'mon', minUsers, tier}],
+  src:[[label,url]]
 }
 ```
 
-Each named plan:
-```js
-{
-  name: 'Plan Name',
-  tier: 'entry' | 'mid' | 'pro' | 'enterprise',
-  dom: { user: 20, ca: 20, intlAdd: 0 },   // annual billing $/user/mo
-  mon: { user: 30, ca: 30, intlAdd: 0 },   // month-to-month $/user/mo
-  inclusions: 'Short feature summary for the table cell',
-  src: 'https://provider.com/pricing-page',
-  srcLabel: 'provider.com'
-}
-```
+Status values: `'y'` included, number = add-on price per user or agent per month, `'q'` add-on quoted, `'u'` billed by usage, `'p'` partner app, `'n'` not offered, `'c'` confirm with vendor. Array form adds a note, and for add-ons a SKU name so one add-on is charged once even if it covers two features: `['y','note']`, `[10,'note','Teams Premium']`.
 
-Quote-only plans (no public pricing):
-```js
-{
-  name: 'Plan Name',
-  tier: 'enterprise',
-  isQuote: true,
-  inclusions: 'Feature summary...',
-  src: 'https://provider.com/pricing',
-  srcLabel: 'provider.com'
-}
-```
+Contact center tiers also accept a hidden `voice` feature (default `'y'`) so a digital-only tier is never picked for a voice contact center.
 
-**Monthly total formula:**
-```
-monthly = (users × (userRate + intlAdd)) + (ca × caRate)
-```
+## Pricing data: last checked December 2026
 
----
+| Vendor | UC list (annual / monthly) | CC list | Notes |
+|---|---|---|---|
+| Microsoft Teams | Phone Standard $10, PAYG $13, Calling Plan $17, Dom+Intl $34 | Teams Premium $10, D365 CC Voice $95, D365 CC $110 | M365 July 2026 prices: BB $7, BS $14, BP $22, E3 $39, E5 $60. Shared Space $8/device. Monthly = +20% |
+| RingCentral | Core 20/30, Advanced 25/35, Ultra 35/45 | RingCX Standard 65/75, Professional 95/110, Elite 145 (est.) | 100+ users quoted |
+| Cisco Webex | Call 15.30/17, Suite 22.50/25 | Standard named $85, Premium named $130 (Flex 3.0 list) | |
+| 8x8 | X2 24/28, X4 44 (est.) | X6 85, X7 110, X8 140 (est.) | 8x8 no longer publishes prices |
+| Zoom | Metered 10.50, Unlimited 16/18, Global Select 20, Business Plus 24.50/29 | Essentials 69, Premium 99/119, Elite 149/179 | |
+| Dialpad | Standard 15/27, Pro 25/35, Enterprise quote (100+) | Support 89, 119, 149 | |
+| GoTo Connect | Phone System 26/29, CX 34/37 (est.) | Contact Center 80/86 (est.) | GoTo no longer publishes prices |
+| Vonage | Mobile 13.99/19.99, Premium 20.99/29.99, Advanced 27.99/39.99; lower at 20+ lines | Quote | |
+| Google | Voice Starter 10 (10 users max), Standard 20, Premier 30 | Customer Engagement Suite: quote/usage | |
+| Genesys Cloud | n/a | CX1 75, CX2 115, CX3 155, CX4 240 | |
+| NiCE CXone | n/a | Omnichannel 110, Essential 135, Core 169, Complete 209, Ultimate 249 + $0.25/AI session | |
+| Five9 | n/a | Digital 119, Core 159 (est.), higher tiers quoted | Concurrent seats, 50-seat minimum |
+| Amazon Connect | n/a | $0.038/min + ~$0.0022/min US inbound | Usage only |
 
-## Covered platforms
+Not included: Nextiva (not sold).
 
-| Provider | Plans | Notes |
-|---|---|---|
-| Microsoft Teams | Standard, Domestic Plan, Dom+Intl, E5 | Requires M365 base license (not included in totals) |
-| RingCentral (RingEX) | Core, Advanced, Ultra, RingCX | PSTN included |
-| Cisco Webex | Call, Suite, Suite+Intl, Enterprise | Enterprise is quote-only |
-| 8x8 | X2, X4, Contact Center | Contact Center is quote-only |
-| Zoom Phone | Metered, Unlimited, Global Select, Workplace Business Plus | |
-| Dialpad | Standard, Pro, Enterprise | Enterprise is quote-only |
+## Known gaps to fill
 
-**Not included:** Nextiva (not sold)
-
----
+Cells set to `'c'` are features the public pages do not settle. Partner reps (Dialpad, Zoom, Microsoft) can confirm these, then change them to `'y'`, a price, or `'n'`.
 
 ## Common tasks
 
-### Update a plan price
-Find the plan by name in the `PLANS` array in `index.html`. Update the `dom` and/or `mon` rate objects. Redeploy.
-
-### Add a new plan to an existing provider
-Add a new plan object to the provider's `plans` array. Follow the schema above. Tier must be one of: `entry`, `mid`, `pro`, `enterprise`.
-
-### Add a new provider
-Add a new top-level object to `PLANS` with a `provider` name, `dot` hex color, and `plans` array.
-
-### Add a new tier filter button
-Add a `<button>` to the tier toggle row in HTML, update `setTier()` to handle the new value, and ensure plan objects use the matching tier string.
-
-### Change the monthly total formula
-Edit the `calc()` function. The formula is on one line — search for `monthly =`.
-
----
-
-## Pricing data sources
-
-All prices are MSRP from publicly available provider documentation. Last verified March 2026.
-
-| Provider | Primary source |
-|---|---|
-| Microsoft Teams | [Microsoft Learn — Calling Plans](https://learn.microsoft.com/en-us/microsoftteams/calling-plans-for-office-365) · [Teams Phone pricing](https://www.microsoft.com/en-us/microsoft-teams/microsoft-teams-phone) |
-| RingCentral | [ringcentral.com/office/plansandpricing](https://www.ringcentral.com/office/plansandpricing.html) |
-| Cisco Webex | [pricing.webex.com](https://pricing.webex.com/) |
-| 8x8 | [8x8.com/products/plans-and-pricing](https://www.8x8.com/products/plans-and-pricing) |
-| Zoom Phone | [zoom.us/pricing/zoom-phone](https://zoom.us/pricing/zoom-phone) |
-| Dialpad | [dialpad.com/pricing](https://www.dialpad.com/pricing/) |
-
----
-
-## Key caveats baked into the UI
-
-- Microsoft Teams totals do **not** include the required M365 base license
-- Common area phone rates use the same per-user rate as a proxy (actual CA licensing varies per provider)
-- International add-on figures are the lowest available upgrade delta — per-minute rates vary by country
-- All figures are MSRP; volume discounts (10–35%) typically apply at 100+ users
-- Month-to-month rates are ~20–33% higher than annual on most platforms
+- Update a price: edit `ann` / `mon` on the tier in `VENDORS`.
+- Add a feature: add to `FEATURES`, then set its status in each vendor's `base` or tiers (missing = `'c'`).
+- Add a vendor: add an object to `VENDORS` following the schema; it appears in the lineup automatically.

@@ -1,15 +1,12 @@
-# UCaaS MSRP Calculator
+# Calling and Contact Center Comparison
 
-Interactive pricing comparison tool for Microsoft Teams, RingCentral, Cisco Webex, 8x8, Zoom Phone, and Dialpad.
+Live comparison of estimated list prices (MSRP) for cloud calling and contact center platforms, built for screen-sharing during customer conversations.
 
-**Features**
-- Adjustable named user count and common area phone count
-- Annual vs. month-to-month billing toggle
-- Domestic vs. international calling scope
-- Tier filter (Entry / Mid / Pro / Enterprise)
-- Sort by provider or monthly total
-- Live summary metrics
-- Direct links to each provider's official pricing page
+Pick up to four platforms, set users, common area phones and contact center agents, then switch on the features the customer asks for. Each platform moves to the cheapest plan that covers those needs, the estimated monthly cost updates, and each card shows what is included, what is an add-on, and what to know.
+
+Platforms: Microsoft Teams, RingCentral, Cisco Webex, 8x8, Zoom, Dialpad, GoTo Connect, Vonage, Google, Genesys Cloud, NiCE CXone, Five9, Amazon Connect.
+
+The current view is saved in the page address, so a scenario can be shared with "Copy link".
 
 ---
 

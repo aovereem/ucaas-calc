@@ -1,837 +1,924 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UCaaS MSRP Calculator</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calling and Contact Center Comparison</title>
+<meta name="description" content="Compare estimated list prices for cloud calling and contact center platforms based on the features a customer needs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F5;
+  --surface:#FFFFFF;
+  --ink:#14213D;
+  --ink-2:#4A5568;
+  --ink-3:#7A8496;
+  --line:#D8DEE7;
+  --line-2:#E8ECF2;
+  --key:#14213D;
+  --key-ink:#FFFFFF;
+  --focus:#2F5BEA;
+  --lit:#3DDC97;
+  --ok:#17795E;   --ok-bg:#E3F4EE;
+  --add:#8A5A00;  --add-bg:#FDF1DA;
+  --use:#1F4FA8;  --use-bg:#E4ECFB;
+  --ptr:#5B3FA8;  --ptr-bg:#EEE8FA;
+  --no:#A12A2A;   --no-bg:#FBE6E6;
+  --chk:#4A5568;  --chk-bg:#EDF0F4;
+  --radius-key:6px;
+  --radius-card:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E1524;
+    --surface:#172033;
+    --ink:#E8EDF5;
+    --ink-2:#AAB4C5;
+    --ink-3:#7F8AA0;
+    --line:#2A3650;
+    --line-2:#212C42;
+    --key:#E8EDF5;
+    --key-ink:#0E1524;
+    --focus:#7EA2FF;
+    --ok:#5FD3AE;   --ok-bg:#123A31;
+    --add:#F2C066;  --add-bg:#3A2D12;
+    --use:#8FB2FF;  --use-bg:#18284A;
+    --ptr:#B9A2F5;  --ptr-bg:#2A2147;
+    --no:#F19A9A;   --no-bg:#3E1A1F;
+    --chk:#AAB4C5;  --chk-bg:#222C40;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px;line-height:1.5;
+}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
 
-    :root {
-      --bg: #ffffff;
-      --bg-secondary: #f5f5f4;
-      --bg-tertiary: #f0efed;
-      --text: #1a1a18;
-      --text-secondary: #5f5e5a;
-      --text-tertiary: #888780;
-      --border: rgba(0,0,0,0.12);
-      --border-mid: rgba(0,0,0,0.20);
-      --radius-md: 8px;
-      --radius-lg: 12px;
-      --info-bg: #e6f1fb;
-      --info-text: #185fa5;
-      --info-border: rgba(24,95,165,0.35);
-      --success-text: #0f6e56;
-      --warn-bg: #faeeda;
-      --warn-text: #854f0b;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #1c1c1a;
-        --bg-secondary: #252523;
-        --bg-tertiary: #2c2c2a;
-        --text: #f0efed;
-        --text-secondary: #b4b2a9;
-        --text-tertiary: #888780;
-        --border: rgba(255,255,255,0.10);
-        --border-mid: rgba(255,255,255,0.18);
-        --info-bg: #0c3358;
-        --info-text: #85b7eb;
-        --info-border: rgba(133,183,235,0.30);
-        --success-text: #5dcaa5;
-        --warn-bg: #3d2a0a;
-        --warn-text: #fac775;
-      }
-    }
+/* Header */
+.top{
+  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;
+  padding:28px clamp(16px,3vw,40px) 18px;
+}
+.top h1{font-size:clamp(22px,2.4vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.015em;margin:0}
+.top p{margin:6px 0 0;color:var(--ink-2);max-width:62ch}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius-key);background:var(--surface);padding:3px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:4px;cursor:pointer;color:var(--ink-2);font-weight:600;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--key);color:var(--key-ink)}
+.ghost{border:1px solid var(--line);background:var(--surface);padding:9px 12px;border-radius:var(--radius-key);cursor:pointer;font-weight:600;font-size:14px}
+.ghost:hover{border-color:var(--ink-3)}
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      background: var(--bg-tertiary);
-      color: var(--text);
-      font-size: 15px;
-      line-height: 1.6;
-      min-height: 100vh;
-    }
+/* Lineup */
+.lineup{padding:0 clamp(16px,3vw,40px) 18px}
+.lineup-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lineup-label{font-weight:700;margin-right:6px;font-size:14px}
+.vchip{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid var(--line);background:var(--surface);
+  padding:6px 11px 6px 9px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink-2);
+}
+.vchip .sw{width:10px;height:10px;border-radius:50%;background:var(--c);opacity:.45}
+.vchip[aria-pressed="true"]{border-color:var(--c);color:var(--ink);box-shadow:inset 0 0 0 1px var(--c)}
+.vchip[aria-pressed="true"] .sw{opacity:1}
+.vchip:disabled{cursor:not-allowed;opacity:.45}
+.lineup .hint{margin:8px 0 0;color:var(--ink-3);font-size:13px}
 
-    .page-header {
-      background: var(--bg);
-      border-bottom: 0.5px solid var(--border);
-      padding: 1.25rem 1.5rem;
-    }
-    .page-header h1 {
-      font-size: 18px;
-      font-weight: 500;
-      color: var(--text);
-      margin-bottom: 2px;
-    }
-    .page-header p {
-      font-size: 13px;
-      color: var(--text-tertiary);
-    }
+/* Layout */
+.layout{
+  display:grid;grid-template-columns:minmax(280px,330px) 1fr;gap:20px;
+  padding:0 clamp(16px,3vw,40px) 32px;align-items:start;
+}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
 
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 1.5rem;
-    }
+/* Needs panel: the switchboard */
+.needs{
+  position:sticky;top:12px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-card);padding:18px;max-height:calc(100vh - 24px);overflow:auto;
+}
+@media (max-width:900px){.needs{position:static;max-height:none}}
+.needs h2{font-size:17px;margin:0 0 12px;font-weight:800}
+.counts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field.wide{grid-column:1 / -1}
+.field label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.field input,.field select{
+  width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-key);background:var(--bg);
+  font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;
+}
+.field small{color:var(--ink-3);font-size:12px}
+.group{border-top:1px solid var(--line-2);padding-top:12px;margin-top:12px}
+.group h3{font-size:14px;margin:0 0 8px;font-weight:700}
+.group .nudge{font-size:12.5px;color:var(--add);background:var(--add-bg);padding:6px 8px;border-radius:4px;margin:0 0 8px}
+.keys{display:flex;flex-direction:column;gap:5px}
+.key{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  border:1px solid var(--line);background:var(--bg);border-radius:var(--radius-key);
+  padding:8px 10px;cursor:pointer;font-size:14px;font-weight:500;line-height:1.3;
+  transition:background .12s,border-color .12s,color .12s;
+}
+.key:hover{border-color:var(--ink-3)}
+.key .lamp{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--line);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.key[aria-pressed="true"]{background:var(--key);color:var(--key-ink);border-color:var(--key)}
+.key[aria-pressed="true"] .lamp{background:var(--lit);box-shadow:0 0 0 3px rgba(61,220,151,.25)}
 
-    .card {
-      background: var(--bg);
-      border: 0.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1rem 1.25rem;
-      margin-bottom: 1rem;
-    }
+/* Results */
+.results{min-width:0;display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px 18px}
+.race h2{font-size:15px;margin:0 0 12px;font-weight:700;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.race h2 span{font-weight:500;color:var(--ink-3);font-size:13px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 120px;gap:12px;align-items:center;padding:5px 0}
+.bar-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:22px;background:var(--line-2);border-radius:4px;overflow:hidden;position:relative}
+.bar-fill{height:100%;width:0;background:var(--c);border-radius:4px;transition:width .55s cubic-bezier(.2,.8,.2,1)}
+.bar-fill.quote{background:repeating-linear-gradient(135deg,var(--c) 0 6px,transparent 6px 11px);opacity:.7}
+.bar-val{text-align:right;font-weight:800;font-size:15px}
+.bar-val small{display:block;font-weight:500;color:var(--ink-3);font-size:12px}
+.bar-row.low .bar-val{color:var(--ok)}
+@media (max-width:560px){.bar-row{grid-template-columns:92px 1fr 92px}.bar-name{font-size:13px}}
 
-    .section-label {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      color: var(--text-tertiary);
-      margin-bottom: 10px;
-    }
+.changes{min-height:0}
+.changes:empty{display:none}
+.changes h2{font-size:14px;margin:0 0 6px;font-weight:700}
+.changes ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.changes li{font-size:14px;display:flex;gap:8px;align-items:baseline}
+.changes li .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:0 0 auto;transform:translateY(-1px)}
+.changes .up{color:var(--no);font-weight:700}
+.changes .down{color:var(--ok);font-weight:700}
+.changes.flash{animation:flash .9s ease-out}
+@keyframes flash{from{box-shadow:0 0 0 3px var(--focus)}to{box-shadow:0 0 0 0 transparent}}
 
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 1.25rem;
-    }
-    .control-block label {
-      display: block;
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-    .control-block input[type=number],
-    .control-block select {
-      width: 100%;
-      padding: 8px 10px;
-      font-size: 14px;
-      border: 0.5px solid var(--border-mid);
-      border-radius: var(--radius-md);
-      background: var(--bg);
-      color: var(--text);
-      outline: none;
-    }
-    .control-block input[type=number]:focus,
-    .control-block select:focus {
-      border-color: var(--info-text);
-    }
+.cols{display:grid;grid-template-columns:repeat(var(--n,3),minmax(220px,1fr));gap:14px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden;scroll-snap-align:start;display:flex;flex-direction:column}
+.col-head{border-top:5px solid var(--c);padding:14px 16px 12px}
+.col-head h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.plans{margin:8px 0 0;display:flex;flex-direction:column;gap:3px}
+.plan{font-size:13.5px;color:var(--ink-2);display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+.plan b{color:var(--ink);font-weight:700}
+.plan.changed b{animation:pop .9s ease-out}
+@keyframes pop{0%{background:var(--add-bg)}100%{background:transparent}}
+.tag{font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:3px;background:var(--chk-bg);color:var(--chk)}
+.price{padding:0 16px 12px}
+.price .big{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.price .big small{font-size:14px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.price .sub{color:var(--ink-2);font-size:13.5px;margin-top:2px}
+.fit{padding:10px 16px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);font-size:13.5px;font-weight:600}
+.meter{display:flex;gap:3px;margin-top:6px}
+.meter i{flex:1;height:6px;border-radius:2px;background:var(--line-2)}
+.meter i.on{background:var(--ok)}
+.meter i.part{background:var(--add)}
+.reqs{list-style:none;margin:0;padding:6px 16px 8px}
+.reqs li{padding:7px 0;border-bottom:1px solid var(--line-2);display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:start;font-size:13.5px}
+.reqs li:last-child{border-bottom:0}
+.reqs .why{grid-column:1 / -1;color:var(--ink-3);font-size:12.5px}
+.reqs .empty{color:var(--ink-3);display:block;border:0}
+.pill{font-size:12px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.s-y{background:var(--ok-bg);color:var(--ok)}
+.s-a,.s-q{background:var(--add-bg);color:var(--add)}
+.s-u{background:var(--use-bg);color:var(--use)}
+.s-p{background:var(--ptr-bg);color:var(--ptr)}
+.s-n{background:var(--no-bg);color:var(--no)}
+.s-c,.s-x{background:var(--chk-bg);color:var(--chk)}
+details.cost{border-top:1px solid var(--line-2);padding:10px 16px}
+details.cost summary{cursor:pointer;font-weight:700;font-size:13.5px}
+.lines{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.lines td{padding:4px 0;vertical-align:top}
+.lines td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:10px}
+.lines .calc{color:var(--ink-3);display:block;font-size:12px}
+.know{border-top:1px solid var(--line-2);padding:12px 16px 16px}
+.know h4{margin:0 0 6px;font-size:13.5px;font-weight:700}
+.know ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:5px}
+.know li.hit{color:var(--ink)}
+.empty-cols{padding:28px;text-align:center;color:var(--ink-2)}
 
-    .toggle-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
-    .tog {
-      padding: 6px 16px;
-      font-size: 13px;
-      border: 0.5px solid var(--border-mid);
-      border-radius: 20px;
-      cursor: pointer;
-      background: var(--bg);
-      color: var(--text-secondary);
-      transition: all .15s;
-    }
-    .tog:hover { background: var(--bg-secondary); }
-    .tog.active {
-      background: var(--info-bg);
-      color: var(--info-text);
-      border-color: var(--info-border);
-    }
-
-    .sum-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 1.25rem;
-    }
-    .metric {
-      background: var(--bg-secondary);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-    }
-    .metric .mlabel {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-    }
-    .metric .mval {
-      font-size: 20px;
-      font-weight: 500;
-      color: var(--text);
-    }
-    .metric .msub {
-      font-size: 11px;
-      color: var(--text-tertiary);
-      margin-top: 2px;
-    }
-
-    .table-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 1rem;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .table-toolbar select {
-      padding: 6px 10px;
-      font-size: 13px;
-      border: 0.5px solid var(--border-mid);
-      border-radius: var(--radius-md);
-      background: var(--bg);
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .table-wrap { overflow-x: auto; }
-    table.matrix {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    .matrix th {
-      text-align: left;
-      padding: 8px 10px;
-      font-weight: 500;
-      font-size: 12px;
-      color: var(--text-secondary);
-      border-bottom: 0.5px solid var(--border);
-      white-space: nowrap;
-      background: var(--bg);
-      position: sticky;
-      top: 0;
-    }
-    .matrix td {
-      padding: 8px 10px;
-      border-bottom: 0.5px solid var(--border);
-      color: var(--text);
-      vertical-align: top;
-    }
-    .matrix tbody tr:last-child td { border-bottom: none; }
-    .matrix tbody tr:hover td { background: var(--bg-secondary); }
-
-    .provider-name {
-      font-weight: 500;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .plan-name {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-      padding-left: 15px;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .tier-badge {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: 500;
-      white-space: nowrap;
-    }
-    .t-entry { background: #e1f5ee; color: #0f6e56; }
-    .t-mid   { background: #e6f1fb; color: #185fa5; }
-    .t-pro   { background: #eeedfe; color: #534ab7; }
-    .t-ent   { background: #faeeda; color: #854f0b; }
-    @media (prefers-color-scheme: dark) {
-      .t-entry { background: #04342c; color: #5dcaa5; }
-      .t-mid   { background: #042c53; color: #85b7eb; }
-      .t-pro   { background: #26215c; color: #afa9ec; }
-      .t-ent   { background: #412402; color: #fac775; }
-    }
-
-    .price-cell { font-weight: 500; white-space: nowrap; }
-    .total-cell { font-weight: 500; }
-
-    .badge-sm {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 10px;
-      font-size: 11px;
-      margin-left: 4px;
-    }
-    .badge-intl { background: #faece7; color: #993c1d; }
-    .badge-ca   { background: #faeeda; color: #854f0b; }
-    @media (prefers-color-scheme: dark) {
-      .badge-intl { background: #4a1b0c; color: #f0997b; }
-      .badge-ca   { background: #412402; color: #fac775; }
-    }
-
-    a.src-link {
-      font-size: 11px;
-      color: var(--info-text);
-      text-decoration: none;
-      border-bottom: 0.5px solid var(--info-border);
-      white-space: nowrap;
-    }
-    a.src-link:hover { opacity: .75; }
-
-    .inclusions-cell {
-      font-size: 12px;
-      color: var(--text-secondary);
-      max-width: 240px;
-      line-height: 1.5;
-    }
-
-    .warning-bar {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border-radius: var(--radius-md);
-      padding: 9px 13px;
-      font-size: 12px;
-      margin-bottom: 1rem;
-    }
-
-    .disclaimer {
-      font-size: 11px;
-      color: var(--text-tertiary);
-      line-height: 1.6;
-      margin-top: 1rem;
-      padding-top: 1rem;
-      border-top: 0.5px solid var(--border);
-    }
-    .disclaimer p { margin-bottom: 6px; }
-
-    .links-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-    .links-group strong {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text);
-      display: block;
-      margin-bottom: 4px;
-    }
-    .links-group a {
-      font-size: 12px;
-      color: var(--info-text);
-      text-decoration: none;
-      margin-right: 12px;
-      white-space: nowrap;
-    }
-    .links-group a:hover { text-decoration: underline; }
-
-    .empty-state {
-      text-align: center;
-      color: var(--text-tertiary);
-      padding: 2.5rem;
-      font-size: 13px;
-    }
-
-    .updated-tag {
-      font-size: 11px;
-      color: var(--text-tertiary);
-      margin-left: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .container { padding: 1rem; }
-      .page-header { padding: 1rem; }
-    }
-  </style>
+footer{padding:8px clamp(16px,3vw,40px) 40px;color:var(--ink-2);font-size:13px}
+footer h2{font-size:15px;color:var(--ink);margin:0 0 8px}
+footer .fine{max-width:90ch;margin:0 0 16px}
+.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 24px}
+.srcs div b{display:block;color:var(--ink);font-size:13.5px}
+.srcs a{color:var(--use);text-decoration:none;display:block}
+.srcs a:hover{text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--key);color:var(--key-ink);padding:9px 14px;border-radius:var(--radius-key);font-weight:600;font-size:14px;transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+}
+@media print{
+  .needs,.top-actions,.lineup{display:none}
+  .layout{grid-template-columns:1fr}
+  body{background:#fff}
+}
+</style>
 </head>
 <body>
 
-<div class="page-header">
-  <h1>UCaaS MSRP Calculator <span class="updated-tag">Updated March 2026</span></h1>
-  <p>Compare calling plan pricing across Microsoft Teams, RingCentral, Cisco Webex, 8x8, Zoom Phone, and Dialpad</p>
-</div>
-
-<div class="container">
-
-  <div class="warning-bar">
-    MSRP estimates only — USD per user/month. All figures reflect annual billing unless toggled. Prices sourced from publicly available provider documentation as of March 2026. Actual pricing may vary.
+<header class="top">
+  <div>
+    <h1>Calling and contact center comparison</h1>
+    <p>Estimated list prices in US dollars. Choose what the customer needs and each platform moves to the plan that covers it.</p>
   </div>
+  <div class="top-actions">
+    <div class="seg" role="group" aria-label="Billing term">
+      <button type="button" data-bill="ann" aria-pressed="true">Annual</button>
+      <button type="button" data-bill="mon" aria-pressed="false">Month to month</button>
+    </div>
+    <button type="button" class="ghost" id="copyLink">Copy link</button>
+    <button type="button" class="ghost" id="reset">Start over</button>
+  </div>
+</header>
 
-  <!-- Config card -->
-  <div class="card">
-    <div class="section-label">Configuration</div>
-    <div class="controls-grid">
-      <div class="control-block">
-        <label>Named users (standard seats)</label>
-        <input type="number" id="users" value="50" min="1" max="10000" oninput="calc()">
-      </div>
-      <div class="control-block">
-        <label>Common area phones / rooms</label>
-        <input type="number" id="ca" value="5" min="0" max="1000" oninput="calc()">
-      </div>
-      <div class="control-block">
-        <label>Billing cycle</label>
-        <select id="billing" onchange="calc()">
-          <option value="annual">Annual (best pricing)</option>
-          <option value="monthly">Month-to-month</option>
+<section class="lineup" aria-labelledby="lineupLabel">
+  <div class="lineup-row" id="vendorChips"><span class="lineup-label" id="lineupLabel">Compare</span></div>
+  <p class="hint" id="lineupHint"></p>
+</section>
+
+<main class="layout">
+  <aside class="needs" aria-labelledby="needsTitle">
+    <h2 id="needsTitle">What the customer needs</h2>
+    <div class="counts">
+      <div class="field"><label for="users">Users</label><input id="users" type="number" min="0" max="100000" inputmode="numeric"></div>
+      <div class="field"><label for="ca">Common area phones</label><input id="ca" type="number" min="0" max="10000" inputmode="numeric"></div>
+      <div class="field"><label for="agents">Contact center agents</label><input id="agents" type="number" min="0" max="20000" inputmode="numeric"></div>
+      <div class="field" id="minsWrap"><label for="mins">Talk minutes per agent each month</label><input id="mins" type="number" min="0" max="20000" step="100" inputmode="numeric"><small>Used for Amazon Connect, which bills by the minute.</small></div>
+      <div class="field wide" id="m365Wrap">
+        <label for="m365">Microsoft 365 license for Teams users</label>
+        <select id="m365">
+          <option value="own">Already owned, not counted</option>
+          <option value="bb">Business Basic, $7</option>
+          <option value="bs">Business Standard, $14</option>
+          <option value="bp">Business Premium, $22</option>
+          <option value="e3">Microsoft 365 E3, $39</option>
+          <option value="e5">Microsoft 365 E5, $60 (includes Teams Phone)</option>
         </select>
       </div>
     </div>
+    <div id="featureGroups"></div>
+  </aside>
 
-    <div style="margin-bottom:12px">
-      <div class="section-label">Calling scope</div>
-      <div class="toggle-row">
-        <button class="tog active" id="tog-dom" onclick="setScope('domestic')">Domestic only</button>
-        <button class="tog" id="tog-int" onclick="setScope('international')">+ International dialing</button>
-      </div>
-    </div>
+  <section class="results" aria-label="Comparison">
+    <div class="panel race" id="race"></div>
+    <div class="panel changes" id="changes" aria-live="polite"></div>
+    <div class="cols" id="cols"></div>
+  </section>
+</main>
 
-    <div>
-      <div class="section-label">Filter by tier</div>
-      <div class="toggle-row" style="margin-bottom:0">
-        <button class="tog active" id="tog-all" onclick="setTier('all')">All tiers</button>
-        <button class="tog" id="tog-entry" onclick="setTier('entry')">Entry</button>
-        <button class="tog" id="tog-mid" onclick="setTier('mid')">Mid</button>
-        <button class="tog" id="tog-pro" onclick="setTier('pro')">Pro</button>
-        <button class="tog" id="tog-enterprise" onclick="setTier('enterprise')">Enterprise</button>
-      </div>
-    </div>
-  </div>
+<footer>
+  <h2>How these numbers work</h2>
+  <p class="fine">Prices are list prices (MSRP) from each vendor's public pricing pages, checked December 2026. Plans marked "Estimate" use the last published price or a widely reported figure because the vendor no longer posts one. Totals leave out taxes, regulatory fees, phone numbers beyond the first, hardware, setup, and per-minute usage unless a line says otherwise. Volume and multi-year agreements usually come in below list. Where a plan is quoted by the vendor, the total shows what can be counted and says "plus quote". Confirm final pricing and features with the vendor before you buy.</p>
+  <div class="srcs" id="sources"></div>
+</footer>
 
-  <!-- Summary metrics -->
-  <div class="sum-grid" id="summaryGrid"></div>
-
-  <!-- Matrix card -->
-  <div class="card">
-    <div class="table-toolbar">
-      <div class="section-label" style="margin-bottom:0">Pricing matrix</div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span style="font-size:12px;color:var(--text-secondary)">Sort by:</span>
-        <select id="sortBy" onchange="renderTable()">
-          <option value="provider">Provider</option>
-          <option value="price_asc">Monthly total (low → high)</option>
-          <option value="price_desc">Monthly total (high → low)</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="table-wrap">
-      <table class="matrix">
-        <thead>
-          <tr>
-            <th style="min-width:170px">Provider / Plan</th>
-            <th>Tier</th>
-            <th>User MSRP</th>
-            <th>Common area</th>
-            <th>Intl. add-on</th>
-            <th>Monthly total</th>
-            <th>Annual total</th>
-            <th style="min-width:200px">Key inclusions</th>
-            <th>Source</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
-    </div>
-
-    <div class="disclaimer">
-      <p>* <strong>Microsoft Teams Phone</strong> requires a base Microsoft 365 subscription (Business Basic $6/user/mo or higher) — not included in these figures. Teams Phone Standard has no PSTN minutes; pair with a Calling Plan or Operator Connect. Common area phones require a Teams Shared Devices license (~$2.50/user/mo) plus Phone Standard.</p>
-      <p>* <strong>RingCentral, 8x8, Zoom Phone, Cisco Webex, and Dialpad</strong> include PSTN calling in their base plans. Common area estimates use the same per-user rate as a proxy — actual CA licensing varies by provider.</p>
-      <p>* International calling estimates reflect the lowest available add-on or plan upgrade. Per-minute rates vary by destination. Request formal quotes for specific country requirements.</p>
-      <p>* Volume discounts (typically 10–35%) are available at 100+ users on most platforms. Month-to-month rates are approximately 20–33% higher than annual.</p>
-    </div>
-  </div>
-
-  <!-- Source links card -->
-  <div class="card">
-    <div class="section-label">Official pricing pages &amp; rate tables</div>
-    <div class="links-grid">
-      <div class="links-group">
-        <strong>Microsoft Teams</strong>
-        <a href="https://www.microsoft.com/en-us/microsoft-teams/microsoft-teams-phone" target="_blank" rel="noopener">Teams Phone pricing</a>
-        <a href="https://learn.microsoft.com/en-us/microsoftteams/calling-plans-for-office-365" target="_blank" rel="noopener">Calling Plans docs</a>
-        <a href="https://www.microsoft.com/en-us/microsoft-365/business/compare-all-plans" target="_blank" rel="noopener">M365 base plans</a>
-      </div>
-      <div class="links-group">
-        <strong>RingCentral</strong>
-        <a href="https://www.ringcentral.com/office/plansandpricing.html" target="_blank" rel="noopener">RingEX plans &amp; pricing</a>
-        <a href="https://www.ringcentral.com/international-calling.html" target="_blank" rel="noopener">International calling rates</a>
-      </div>
-      <div class="links-group">
-        <strong>Cisco Webex</strong>
-        <a href="https://pricing.webex.com/" target="_blank" rel="noopener">Webex pricing page</a>
-        <a href="https://www.webex.com/calling.html" target="_blank" rel="noopener">Webex Calling overview</a>
-      </div>
-      <div class="links-group">
-        <strong>8x8</strong>
-        <a href="https://www.8x8.com/products/plans-and-pricing" target="_blank" rel="noopener">8x8 plans &amp; pricing</a>
-        <a href="https://www.8x8.com/international-calling" target="_blank" rel="noopener">International calling</a>
-      </div>
-      <div class="links-group">
-        <strong>Zoom Phone</strong>
-        <a href="https://zoom.us/pricing/zoom-phone" target="_blank" rel="noopener">Zoom Phone pricing</a>
-        <a href="https://explore.zoom.us/en/international-calling/" target="_blank" rel="noopener">International rates</a>
-      </div>
-      <div class="links-group">
-        <strong>Dialpad</strong>
-        <a href="https://www.dialpad.com/pricing/" target="_blank" rel="noopener">Dialpad pricing</a>
-        <a href="https://www.dialpad.com/features/international-calling/" target="_blank" rel="noopener">International calling</a>
-      </div>
-    </div>
-  </div>
-
-</div><!-- /container -->
+<div class="toast" id="toast" role="status"></div>
 
 <script>
-const PLANS = [
-  {
-    provider: 'Microsoft Teams', dot: '#185FA5',
-    plans: [
-      {
-        name: 'Teams Phone Standard (no PSTN)', tier: 'entry',
-        dom: { user: 10, ca: 2.50, intlAdd: 0 },
-        mon: { user: 12, ca: 3.00, intlAdd: 0 },
-        inclusions: 'PBX features, voicemail, call transfer. No calling minutes. Requires M365 base + Calling Plan or Operator Connect.',
-        src: 'https://www.microsoft.com/en-us/microsoft-teams/microsoft-teams-phone', srcLabel: 'Microsoft.com'
-      },
-      {
-        name: 'Teams Phone + Domestic Calling Plan', tier: 'mid',
-        dom: { user: 23, ca: 2.50, intlAdd: 0 },
-        mon: { user: 28, ca: 3.00, intlAdd: 0 },
-        inclusions: 'Phone Standard ($10) + Calling Plan ($13/US). 3,000 domestic minutes pooled. Requires M365 base subscription.',
-        src: 'https://learn.microsoft.com/en-us/microsoftteams/calling-plans-for-office-365', srcLabel: 'Microsoft Learn'
-      },
-      {
-        name: 'Teams Phone + Domestic & Intl Calling', tier: 'pro',
-        dom: { user: 44, ca: 2.50, intlAdd: 0 },
-        mon: { user: 53, ca: 3.00, intlAdd: 0 },
-        inclusions: 'Phone Standard + Domestic+Intl Plan ($34). 3,000 domestic + 600 intl minutes. Requires M365 base subscription.',
-        src: 'https://learn.microsoft.com/en-us/microsoftteams/calling-plans-for-office-365', srcLabel: 'Microsoft Learn'
-      },
-      {
-        name: 'Teams Phone (M365 E5 bundle)', tier: 'enterprise',
-        dom: { user: 57, ca: 2.50, intlAdd: 17 },
-        mon: { user: 68, ca: 3.00, intlAdd: 20 },
-        inclusions: 'M365 E5 includes Teams Phone Standard. Add Calling Plan for PSTN. Full compliance, eDiscovery, Power BI, Copilot-ready.',
-        src: 'https://www.microsoft.com/en-us/microsoft-365/enterprise/compare-office-365-plans', srcLabel: 'Microsoft.com'
-      }
-    ]
-  },
-  {
-    provider: 'RingCentral (RingEX)', dot: '#FF8200',
-    plans: [
-      {
-        name: 'RingEX Core', tier: 'entry',
-        dom: { user: 20, ca: 20, intlAdd: 0 },
-        mon: { user: 30, ca: 30, intlAdd: 0 },
-        inclusions: 'Unlimited US/Canada calling, voicemail-to-text, auto-attendant, SMS (25/user/mo), video (100 participants), Google/M365 integration.',
-        src: 'https://www.ringcentral.com/office/plansandpricing.html', srcLabel: 'RingCentral.com'
-      },
-      {
-        name: 'RingEX Advanced', tier: 'mid',
-        dom: { user: 25, ca: 25, intlAdd: 0 },
-        mon: { user: 35, ca: 35, intlAdd: 0 },
-        inclusions: 'Core + auto call recording, call monitoring (barge/whisper), multi-site management, Salesforce/Zendesk/300+ integrations, internet fax.',
-        src: 'https://www.ringcentral.com/office/plansandpricing.html', srcLabel: 'RingCentral.com'
-      },
-      {
-        name: 'RingEX Ultra', tier: 'pro',
-        dom: { user: 35, ca: 35, intlAdd: 10 },
-        mon: { user: 45, ca: 45, intlAdd: 12 },
-        inclusions: 'Advanced + unlimited HD video, unlimited file/recording storage, customizable analytics, device analytics and alerts.',
-        src: 'https://www.ringcentral.com/office/plansandpricing.html', srcLabel: 'RingCentral.com'
-      },
-      {
-        name: 'RingCX Contact Center', tier: 'enterprise',
-        dom: { user: 65, ca: 65, intlAdd: 15 },
-        mon: { user: 78, ca: 78, intlAdd: 18 },
-        inclusions: 'AI contact center, skills-based routing, automated AI summaries, speech analytics, digital channels (chat/email/social).',
-        src: 'https://www.ringcentral.com/contact-center.html', srcLabel: 'RingCentral.com'
-      }
-    ]
-  },
-  {
-    provider: 'Cisco Webex', dot: '#00BCEB',
-    plans: [
-      {
-        name: 'Webex Call (standalone)', tier: 'entry',
-        dom: { user: 17, ca: 17, intlAdd: 0 },
-        mon: { user: 20, ca: 20, intlAdd: 0 },
-        inclusions: 'Cloud phone number, unlimited domestic calling, call waiting/hold/transfer/forward, visual voicemail, Webex app.',
-        src: 'https://pricing.webex.com/', srcLabel: 'pricing.webex.com'
-      },
-      {
-        name: 'Webex Suite (Meet + Call)', tier: 'mid',
-        dom: { user: 25, ca: 25, intlAdd: 0 },
-        mon: { user: 30, ca: 30, intlAdd: 0 },
-        inclusions: 'Webex Call + HD meetings (200 participants), AI transcription, noise removal, real-time translation, whiteboard, team messaging.',
-        src: 'https://pricing.webex.com/', srcLabel: 'pricing.webex.com'
-      },
-      {
-        name: 'Webex Suite + Intl Calling', tier: 'pro',
-        dom: { user: 25, ca: 25, intlAdd: 8 },
-        mon: { user: 30, ca: 30, intlAdd: 10 },
-        inclusions: 'Webex Suite + international calling add-on. Per-minute billing outside included countries. Cisco enterprise-grade security.',
-        src: 'https://pricing.webex.com/', srcLabel: 'pricing.webex.com'
-      },
-      {
-        name: 'Webex Enterprise', tier: 'enterprise',
-        isQuote: true,
-        inclusions: 'Custom. Everything in Suite + unlimited storage, advanced admin controls, dedicated support, compliance packs, custom integrations.',
-        src: 'https://pricing.webex.com/', srcLabel: 'pricing.webex.com'
-      }
-    ]
-  },
-  {
-    provider: '8x8', dot: '#FF6600',
-    plans: [
-      {
-        name: '8x8 Work X2', tier: 'mid',
-        dom: { user: 24, ca: 24, intlAdd: 0 },
-        mon: { user: 28, ca: 28, intlAdd: 0 },
-        inclusions: 'Unlimited calling to 14 countries, video (500 participants), SMS, team chat, Salesforce/Zendesk/NetSuite integration.',
-        src: 'https://www.8x8.com/products/plans-and-pricing', srcLabel: '8x8.com'
-      },
-      {
-        name: '8x8 Work X4', tier: 'pro',
-        dom: { user: 44, ca: 44, intlAdd: 0 },
-        mon: { user: 57, ca: 57, intlAdd: 0 },
-        inclusions: 'X2 + unlimited calling to 48 countries, supervisor analytics, call monitoring (barge/whisper/monitor), receptionist console.',
-        src: 'https://www.8x8.com/products/plans-and-pricing', srcLabel: '8x8.com'
-      },
-      {
-        name: '8x8 Contact Center', tier: 'enterprise',
-        isQuote: true,
-        inclusions: 'Custom. Full omnichannel CCaaS. Workforce management, quality management, speech analytics, AI self-service.',
-        src: 'https://www.8x8.com/products/contact-center', srcLabel: '8x8.com'
-      }
-    ]
-  },
-  {
-    provider: 'Zoom Phone', dot: '#0E72ED',
-    plans: [
-      {
-        name: 'Zoom Phone Metered', tier: 'entry',
-        dom: { user: 10, ca: 10, intlAdd: 0 },
-        mon: { user: 12, ca: 12, intlAdd: 0 },
-        inclusions: 'Pay-per-minute PSTN (~$0.03/min US/CA). Auto-attendant, IVR, voicemail transcription. Best for light outbound callers.',
-        src: 'https://zoom.us/pricing/zoom-phone', srcLabel: 'zoom.us'
-      },
-      {
-        name: 'Zoom Phone Unlimited US/CA', tier: 'mid',
-        dom: { user: 15, ca: 15, intlAdd: 0 },
-        mon: { user: 18, ca: 18, intlAdd: 0 },
-        inclusions: 'Unlimited domestic calling, SMS/MMS, call recording, voicemail transcription, auto-attendant, IVR, hot desking.',
-        src: 'https://zoom.us/pricing/zoom-phone', srcLabel: 'zoom.us'
-      },
-      {
-        name: 'Zoom Phone Global Select', tier: 'pro',
-        dom: { user: 20, ca: 20, intlAdd: 0 },
-        mon: { user: 24, ca: 24, intlAdd: 0 },
-        inclusions: 'Unlimited calling in one selected country/region outside US. Full UCaaS suite. Add-ons available for additional countries.',
-        src: 'https://zoom.us/pricing/zoom-phone', srcLabel: 'zoom.us'
-      },
-      {
-        name: 'Zoom Workplace Business Plus', tier: 'enterprise',
-        dom: { user: 22.49, ca: 22.49, intlAdd: 5 },
-        mon: { user: 27, ca: 27, intlAdd: 6 },
-        inclusions: 'Zoom Phone + Meetings (300 participants) + Team Chat + Whiteboard + AI Companion. Salesforce integration.',
-        src: 'https://zoom.us/pricing', srcLabel: 'zoom.us'
-      }
-    ]
-  },
-  {
-    provider: 'Dialpad', dot: '#7C3AED',
-    plans: [
-      {
-        name: 'Dialpad Connect Standard', tier: 'entry',
-        dom: { user: 15, ca: 15, intlAdd: 0 },
-        mon: { user: 27, ca: 27, intlAdd: 0 },
-        inclusions: 'Unlimited US/Canada calling, AI transcription on all calls, voicemail, SMS, video (10 participants), 1 office location.',
-        src: 'https://www.dialpad.com/pricing/', srcLabel: 'dialpad.com'
-      },
-      {
-        name: 'Dialpad Connect Pro', tier: 'mid',
-        dom: { user: 25, ca: 25, intlAdd: 0 },
-        mon: { user: 35, ca: 35, intlAdd: 0 },
-        inclusions: 'Standard + CRM integrations (Salesforce, HubSpot, Zendesk), 24/7 phone support, international SMS, open API, analytics.',
-        src: 'https://www.dialpad.com/pricing/', srcLabel: 'dialpad.com'
-      },
-      {
-        name: 'Dialpad Connect Enterprise', tier: 'enterprise',
-        isQuote: true,
-        inclusions: 'Custom. 100% uptime SLA, SCIM provisioning, data retention policies, advanced compliance, custom reporting.',
-        src: 'https://www.dialpad.com/pricing/', srcLabel: 'dialpad.com'
-      }
-    ]
-  }
+/* =========================================================================
+   Features. scope "uc" is priced per user, scope "cc" per agent.
+   ========================================================================= */
+const FEATURES = {
+  dom:        {g:'call',  s:'uc', label:'Unlimited US and Canada calling'},
+  intl:       {g:'call',  s:'uc', label:'International calling'},
+  aa:         {g:'call',  s:'uc', label:'Auto attendant and call queues'},
+  sms:        {g:'call',  s:'uc', label:'Business texting (SMS)'},
+  fax:        {g:'call',  s:'uc', label:'Online fax'},
+  rec:        {g:'call',  s:'uc', label:'Call recording'},
+  monitor:    {g:'call',  s:'uc', label:'Supervisor listen, whisper and barge'},
+  video:      {g:'work',  s:'uc', label:'Video meetings included'},
+  crm:        {g:'work',  s:'uc', label:'CRM integration (Salesforce, HubSpot)'},
+  sso:        {g:'work',  s:'uc', label:'Single sign-on'},
+  ai_summary: {g:'ai',    s:'uc', label:'AI call notes and summaries'},
+  ai_recep:   {g:'ai',    s:'uc', label:'AI receptionist'},
+  ivr:        {g:'cc',    s:'cc', label:'IVR and skills-based routing'},
+  omni:       {g:'cc',    s:'cc', label:'Chat, email and social channels'},
+  dialer:     {g:'cc',    s:'cc', label:'Outbound dialer'},
+  screenrec:  {g:'cc',    s:'cc', label:'Agent screen recording'},
+  qm:         {g:'cc',    s:'cc', label:'Quality management'},
+  wfm:        {g:'cc',    s:'cc', label:'Workforce management and scheduling'},
+  analytics:  {g:'cc',    s:'cc', label:'Speech and sentiment analytics'},
+  assist:     {g:'cc',    s:'cc', label:'Real-time AI agent assist'},
+  virtual:    {g:'cc',    s:'cc', label:'AI virtual agent for self-service'}
+};
+const GROUPS = [['call','Calling'],['work','Working together'],['ai','AI for every user'],['cc','Contact center']];
+
+/* Status codes used in the data:
+   'y' included | number = add-on price per user or agent per month | 'q' add-on, quoted
+   'u' billed by usage | 'p' needs a partner app | 'n' not offered | 'c' confirm with vendor
+   Array form adds a note and, for add-ons, a SKU name so one add-on is only charged once:
+   ['y','note'] or [10,'note','SKU name'] */
+
+const PREM = [10,'Requires Teams Premium','Teams Premium'];
+
+const VENDORS = [
+{
+  id:'teams', name:'Microsoft Teams', c:'#4B53BC',
+  uc:{ product:'Teams Phone', mon:'nce',
+    base:{intl:['u','Per-minute rates, or the Domestic and International plan'],aa:'y',sms:['p','No native business texting; needs an Operator Connect carrier or partner app'],fax:['p','Needs a partner fax service'],rec:['y','Ad hoc call recording; compliance recording needs a certified partner'],monitor:PREM,video:['y','Part of the Microsoft 365 license'],crm:['p','Salesforce and other CRMs connect through partner apps'],sso:['y','Microsoft Entra ID'],ai_summary:[10,'Intelligent recap needs Teams Premium (or Microsoft 365 Copilot)','Teams Premium'],ai_recep:['p','Built with Copilot Studio or a partner app']},
+    tiers:[
+      {id:'std',name:'Phone Standard',ann:10,f:{dom:['p','No dial tone included; bring a carrier through Operator Connect or Direct Routing']}},
+      {id:'payg',name:'Phone with Pay-As-You-Go',ann:13,f:{dom:['u','Domestic calls billed per minute']}},
+      {id:'cp',name:'Phone with Calling Plan',ann:17,f:{dom:['y','3,000 domestic minutes per user, pooled']}},
+      {id:'intl',name:'Phone with Domestic and International',ann:34,f:{dom:['y','3,000 domestic minutes per user, pooled'],intl:['y','600 international minutes per user']}}
+    ]},
+  ca:{ann:8,label:'Teams Shared Space license',note:'Includes Teams Phone; outside calling still needs a calling plan or carrier'},
+  cc:{ product:'Contact center', mon:'nce',
+    tiers:[
+      {id:'prem',name:'Teams Premium queues',ann:10,f:{ivr:['c','Basic call queues; not skills-based routing'],omni:'n',dialer:'n',screenrec:'n',qm:'n',wfm:'n',analytics:'n',assist:'n',virtual:['p','Copilot Studio or partner']}},
+      {id:'d365v',name:'Dynamics 365 Contact Center Voice',ann:95,f:{ivr:'y',omni:'n',dialer:'c',screenrec:'c',qm:['y','Quality Evaluation Agent'],wfm:'c',analytics:'y',assist:['y','Copilot'],virtual:['q','Copilot Studio credits']}},
+      {id:'d365',name:'Dynamics 365 Contact Center',ann:110,f:{ivr:'y',omni:'y',dialer:'c',screenrec:'c',qm:['y','Quality Evaluation Agent'],wfm:'c',analytics:'y',assist:['y','Copilot'],virtual:['q','Copilot Studio credits']}}
+    ]},
+  notes:[
+    {t:'Teams Phone needs a Microsoft 365 or Office 365 license with Teams for every user.'},
+    {t:'Calling Plan minutes are pooled across users in the same country; heavy callers can run past the pool.',when:['dom']},
+    {t:'Business texting and fax are not native. Plan for a carrier or partner app.',when:['sms','fax']},
+    {t:'Supervisor monitoring and AI recap come with Teams Premium, an extra per-user license.',when:['monitor','ai_summary']},
+    {t:'Dynamics 365 Contact Center is a separate Microsoft product that runs alongside Teams. Certified Teams contact center partners are another route.',cc:true},
+    {t:'Month-to-month Microsoft subscriptions list 20% higher than annual.',bill:'mon'}
+  ],
+  src:[['Teams Phone plans','https://www.microsoft.com/en-us/microsoft-teams/voice-calling'],['Microsoft 365 2026 price list','https://www.microsoft.com/en-us/licensing/news/2026-m365-packaging-pricing-updates'],['Teams Shared Space license','https://learn.microsoft.com/en-us/microsoftteams/teams-add-on-licensing/teams-shared-device-license'],['Dynamics 365 Contact Center','https://www.microsoft.com/en-us/dynamics-365/products/contact-center/pricing']]
+},
+{
+  id:'ringcentral', name:'RingCentral', c:'#0684BC',
+  uc:{ product:'RingEX',
+    base:{dom:'y',intl:['u','Billed per minute by country'],aa:'y',sms:'y',fax:'y',rec:'y',video:'y',sso:'y',ai_summary:['y','AI Virtual Assistant included'],ai_recep:['q','AI Receptionist is an add-on']},
+    tiers:[
+      {id:'core',name:'Core',ann:20,mon:30,f:{sms:['y','25 texts per user each month'],crm:['n','CRM integrations start on Advanced'],monitor:['n','Call monitoring starts on Advanced']}},
+      {id:'adv',name:'Advanced',ann:25,mon:35,f:{sms:['y','100 texts per user each month'],crm:'y',monitor:'y'}},
+      {id:'ultra',name:'Ultra',ann:35,mon:45,f:{sms:['y','Highest texting allowance'],crm:'y',monitor:'y'}}
+    ]},
+  cc:{ product:'RingCX',
+    tiers:[
+      {id:'std',name:'Standard',ann:65,mon:75,f:{ivr:'y',omni:['y','Voice plus 20 or more digital channels'],dialer:'y',screenrec:'y',qm:['q','AI Quality Management add-on'],wfm:'n',analytics:['q','AI Interaction Analytics add-on'],assist:['q','AI Agent Assist add-on'],virtual:['q','AI Receptionist add-on']}},
+      {id:'pro',name:'Professional',ann:95,mon:110,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'y',qm:'y',wfm:'n',analytics:['q','AI Interaction Analytics add-on'],assist:'y',virtual:['q','AI Receptionist add-on']}},
+      {id:'elite',name:'Elite',ann:145,est:true,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'y',qm:'y',wfm:['y','AI forecasting and scheduling'],analytics:'c',assist:'y',virtual:['q','AI Receptionist add-on']}}
+    ]},
+  notes:[
+    {t:'Accounts over 100 users are priced by quote; list price is the starting point.',minUsers:100},
+    {t:'Texting allowances are per user each month; high-volume texting costs extra.',when:['sms']},
+    {t:'RingCX is licensed separately from RingEX.',cc:true}
+  ],
+  src:[['RingEX plans and pricing','https://www.ringcentral.com/office/plansandpricing.html'],['RingCX pricing','https://www.ringcentral.com/pricing/contact-center']]
+},
+{
+  id:'webex', name:'Cisco Webex', c:'#00A0D1',
+  uc:{ product:'Webex',
+    base:{dom:'y',intl:['u','Billed per minute'],aa:'y',sms:'c',fax:['p','Needs a partner fax service'],rec:'y',crm:'y',sso:'y',ai_recep:['q','AI Receptionist for Webex Calling add-on']},
+    tiers:[
+      {id:'call',name:'Webex Call',ann:15.30,mon:17,f:{video:['n','Meetings come with Webex Suite'],monitor:'c',ai_summary:['n','AI Assistant comes with Webex Suite']}},
+      {id:'suite',name:'Webex Suite',ann:22.50,mon:25,f:{video:'y',monitor:['y','Call barge included'],ai_summary:['y','AI Assistant included']}}
+    ]},
+  cc:{ product:'Webex Contact Center',
+    tiers:[
+      {id:'std',name:'Standard agent',ann:85,f:{ivr:'y',omni:['c','Chat and email; social and SMS need Premium'],dialer:'n',screenrec:['q','Webex WFO add-on'],qm:['q','Webex WFO add-on'],wfm:['q','Webex WFO add-on'],analytics:'q',assist:'q',virtual:['q','Webex AI Agent add-on']}},
+      {id:'prem',name:'Premium agent',ann:130,f:{ivr:'y',omni:'y',dialer:'y',screenrec:['q','Webex WFO add-on'],qm:['q','Webex WFO add-on'],wfm:['q','Webex WFO add-on'],analytics:'q',assist:'q',virtual:['q','Webex AI Agent add-on']}}
+    ]},
+  notes:[
+    {t:'Webex Call is phone only. Meetings and the AI Assistant come with Webex Suite.',when:['video','ai_summary']},
+    {t:'Contact center supervisors and admins need a Premium agent license.',cc:true},
+    {t:'Contact center prices are Cisco Flex 3.0 named-agent list prices; most customers buy through a partner agreement.',cc:true}
+  ],
+  src:[['Webex pricing','https://pricing.webex.com/us/en/'],['Flex 3.0 contact center data sheet','https://www.cisco.com/c/en/us/products/collateral/customer-collaboration/collab-flex-3-contact-center-ds.html']]
+},
+{
+  id:'8x8', name:'8x8', c:'#D7263D',
+  uc:{ product:'8x8 Work',
+    base:{dom:'y',intl:['y','Unlimited calling to 48 countries'],aa:'y',sms:'y',fax:'c',rec:'y',video:'y',crm:'c',sso:'y',ai_summary:'c',ai_recep:'q'},
+    tiers:[
+      {id:'x2',name:'X2',ann:24,mon:28,est:true,f:{monitor:['n','Monitor, whisper and barge start on X4']}},
+      {id:'x4',name:'X4',ann:44,est:true,f:{monitor:'y'}}
+    ]},
+  cc:{ product:'8x8 Contact Center',
+    tiers:[
+      {id:'x6',name:'X6',ann:85,est:true,f:{ivr:'y',omni:['n','Digital channels start on X7'],dialer:'y',screenrec:'c',qm:'c',wfm:'c',analytics:'c',assist:'c',virtual:'q'}},
+      {id:'x7',name:'X7',ann:110,est:true,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'c',qm:'c',wfm:'c',analytics:'c',assist:'c',virtual:'q'}},
+      {id:'x8',name:'X8',ann:140,est:true,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'c',qm:'y',wfm:'c',analytics:'y',assist:'c',virtual:'q'}}
+    ]},
+  notes:[
+    {t:'8x8 no longer posts list prices. These are the last published figures; expect a quote.'},
+    {t:'X2 includes unlimited calling to 48 countries, which can beat per-minute international rates elsewhere.',when:['intl']},
+    {t:'Contact center licenses (X6 to X8) include a business phone license for the agent.',cc:true}
+  ],
+  src:[['8x8 plans','https://www.8x8.com/products/plans-and-pricing']]
+},
+{
+  id:'zoom', name:'Zoom', c:'#0B5CFF',
+  uc:{ product:'Zoom Phone',
+    base:{intl:['u','Billed per minute'],aa:'y',sms:'y',fax:'y',rec:'y',crm:'y',sso:'c',ai_summary:['y','AI Companion included'],ai_recep:['q','AI receptionist add-on'],video:['n','Phone-only plan; meetings come with a Zoom Workplace bundle'],monitor:['n','Listen, whisper and barge come with Business Plus']},
+    tiers:[
+      {id:'metered',name:'US and Canada Metered',ann:10.50,f:{dom:['u','Outbound calls billed per minute']}},
+      {id:'unl',name:'US and Canada Unlimited',ann:16,mon:18,f:{dom:'y'}},
+      {id:'global',name:'Global Select',ann:20,f:{dom:['y','Unlimited in one of 48 countries']}},
+      {id:'bplus',name:'Workplace Business Plus',ann:24.50,mon:29,f:{dom:'y',video:'y',sso:'y',monitor:'y'}}
+    ]},
+  cc:{ product:'Zoom Contact Center',
+    tiers:[
+      {id:'ess',name:'Essentials',ann:69,f:{ivr:'y',omni:['n','Chat and SMS included; email and social start on Premium'],dialer:['n','Outbound dialer starts on Premium'],screenrec:'c',qm:['q','Add-on, or included in Elite'],wfm:['q','Add-on, or included in Elite'],analytics:'c',assist:['q','AI Expert Assist add-on, or included in Elite'],virtual:['q','Zoom Virtual Agent add-on']}},
+      {id:'prem',name:'Premium',ann:99,mon:119,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'c',qm:['q','Add-on, or included in Elite'],wfm:['q','Add-on, or included in Elite'],analytics:'c',assist:['q','AI Expert Assist add-on, or included in Elite'],virtual:['q','Zoom Virtual Agent add-on']}},
+      {id:'elite',name:'Elite',ann:149,mon:179,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'c',qm:'y',wfm:'y',analytics:'c',assist:['y','AI Expert Assist'],virtual:['q','Zoom Virtual Agent add-on']}}
+    ]},
+  notes:[
+    {t:'The Metered plan charges for each outbound minute.',tier:'metered'},
+    {t:'Zoom also offers spend-based contact center pricing as of November 2026, an option to per-agent licenses.',cc:true}
+  ],
+  src:[['Zoom Phone pricing','https://zoom.us/pricing/zoom-phone'],['Zoom Contact Center','https://www.zoom.com/en/products/contact-center/']]
+},
+{
+  id:'dialpad', name:'Dialpad', c:'#7B61FF',
+  uc:{ product:'Dialpad Connect',
+    base:{dom:'y',intl:['u','Billed per minute'],aa:'y',sms:'y',fax:['q','eFax license, quoted'],rec:'y',video:['y','Dialpad Meetings'],ai_summary:['y','Dialpad Ai included'],ai_recep:['q','Dialpad AI Agents, priced per conversation'],sso:['n','SSO comes with Enterprise']},
+    tiers:[
+      {id:'std',name:'Standard',ann:15,mon:27,f:{aa:['y','Up to 3 ring groups'],crm:['n','CRM integrations start on Pro'],monitor:'c'}},
+      {id:'pro',name:'Pro',ann:25,mon:35,f:{aa:['y','Up to 25 ring groups'],crm:'y',monitor:'y'}},
+      {id:'ent',name:'Enterprise',quote:true,minUsers:100,f:{aa:['y','Unlimited ring groups'],crm:'y',monitor:'y',sso:'y'}}
+    ]},
+  cc:{ product:'Dialpad Support',
+    tiers:[
+      {id:'ess',name:'Essentials',ann:89,f:{ivr:'y',omni:'c',dialer:'c',screenrec:'c',qm:'c',wfm:'c',analytics:['y','Real-time sentiment included'],assist:['y','Ai Live Coach'],virtual:['q','Dialpad AI Agents, priced per conversation']}},
+      {id:'adv',name:'Advanced',ann:119,f:{ivr:'y',omni:'y',dialer:'c',screenrec:'c',qm:'c',wfm:'c',analytics:'y',assist:'y',virtual:['q','Dialpad AI Agents, priced per conversation']}},
+      {id:'prem',name:'Premium',ann:149,annualOnly:true,f:{ivr:'y',omni:'y',dialer:'c',screenrec:'c',qm:'c',wfm:'c',analytics:'y',assist:'y',virtual:['q','Dialpad AI Agents, priced per conversation']}}
+    ]},
+  notes:[
+    {t:'Enterprise is quoted and starts at 100 users.',when:['sso']},
+    {t:'Dialpad Support Premium is sold on annual terms only.',cc:true}
+  ],
+  src:[['Dialpad pricing','https://www.dialpad.com/pricing/']]
+},
+{
+  id:'goto', name:'GoTo Connect', c:'#C99700',
+  uc:{ product:'GoTo Connect',
+    base:{dom:'y',intl:'c',aa:'y',sms:'y',fax:'y',rec:'y',monitor:'c',video:'y',sso:'c',ai_summary:'c',ai_recep:['q','AI Receptionist add-on']},
+    tiers:[
+      {id:'phone',name:'Phone System',ann:26,mon:29,est:true,f:{crm:['n','Basic integrations only; advanced integrations start on CX']}},
+      {id:'cx',name:'Customer Experience',ann:34,mon:37,est:true,f:{crm:'y'}}
+    ]},
+  cc:{ product:'GoTo Contact Center',
+    tiers:[
+      {id:'cc',name:'Contact Center',ann:80,mon:86,est:true,f:{ivr:'y',omni:'c',dialer:'c',screenrec:'c',qm:'c',wfm:'c',analytics:'c',assist:'c',virtual:'q'}}
+    ]},
+  notes:[
+    {t:'GoTo no longer posts list prices. These are the last published figures; expect a quote.'}
+  ],
+  src:[['GoTo Connect plans','https://www.goto.com/pricing/']]
+},
+{
+  id:'vonage', name:'Vonage', c:'#C2185B',
+  uc:{ product:'Vonage Business Communications',
+    base:{dom:'y',intl:['u','Billed per minute'],sms:'y',fax:'q',monitor:['q','Call monitoring add-on'],ai_summary:'c',ai_recep:'q'},
+    tiers:[
+      {id:'mobile',name:'Mobile',ann:13.99,mon:19.99,vol:[{min:20,ann:10.49,mon:14.99}],f:{aa:['n','Multi-level auto attendant starts on Premium'],rec:'n',video:'n',crm:'n',sso:'n'}},
+      {id:'prem',name:'Premium',ann:20.99,mon:29.99,vol:[{min:20,ann:17.49,mon:24.99}],f:{aa:'y',rec:['n','On-demand recording starts on Advanced'],video:['y','Meetings up to 200 people'],crm:'y',sso:'y'}},
+      {id:'adv',name:'Advanced',ann:27.99,mon:39.99,vol:[{min:20,ann:24.49,mon:34.99}],f:{aa:'y',rec:'y',video:'y',crm:'y',sso:'y'}}
+    ]},
+  cc:{ product:'Vonage Contact Center',
+    tiers:[
+      {id:'vcc',name:'Vonage Contact Center',quote:true,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'c',qm:'c',wfm:'c',analytics:'c',assist:'c',virtual:'q'}}
+    ]},
+  notes:[
+    {t:'Per-line price drops at 20 lines; 100 or more lines are quoted.'},
+    {t:'Vonage Contact Center is quoted.',cc:true}
+  ],
+  src:[['Vonage business plans','https://www.vonage.com/small-business/plans-and-pricing/'],['Vonage Contact Center plans','https://www.vonage.com/contact-centers/plans/']]
+},
+{
+  id:'google', name:'Google', c:'#1E8E3E',
+  uc:{ product:'Google Voice', mon:'same',
+    base:{dom:'y',intl:['u','Billed per minute'],sms:'y',fax:'n',monitor:'n',video:['y','Google Meet, part of Google Workspace'],crm:'n',sso:'y',ai_recep:'n'},
+    tiers:[
+      {id:'starter',name:'Starter',ann:10,maxUsers:10,f:{aa:['n','Auto attendant and ring groups start on Standard'],rec:'n',ai_summary:'n'}},
+      {id:'std',name:'Standard',ann:20,f:{aa:'y',rec:['y','On-demand recording'],ai_summary:['y','"Take notes for me"']}},
+      {id:'prem',name:'Premier',ann:30,f:{aa:'y',rec:['y','Automatic recording'],ai_summary:'y',intl:['u','International locations; calls billed per minute']}}
+    ]},
+  cc:{ product:'Customer Engagement Suite',
+    tiers:[
+      {id:'ces',name:'Customer Engagement Suite',quote:true,f:{ivr:'y',omni:'y',dialer:'c',screenrec:'c',qm:[50,'Quality AI, per agent','Quality AI'],wfm:'c',analytics:['u','Conversational Insights, billed by usage'],assist:['u','Agent Assist, billed per minute'],virtual:['u','Billed per session']}}
+    ]},
+  notes:[
+    {t:'Starter is capped at 10 users.'},
+    {t:'Going past 50 users on Standard or Premier needs an upfront license purchase.',minUsers:51},
+    {t:'Contact center pricing is quoted and largely usage-based.',cc:true}
+  ],
+  src:[['Google Voice plans','https://support.google.com/a/answer/9229433'],['Customer Experience Insights pricing','https://cloud.google.com/contact-center/insights/pricing']]
+},
+{
+  id:'genesys', name:'Genesys Cloud', c:'#FF4F1F', ccOnly:true,
+  cc:{ product:'Genesys Cloud CX',
+    tiers:[
+      {id:'cx1',name:'CX 1',ann:75,f:{ivr:'y',omni:['n','Digital channels start on CX 2'],dialer:'y',screenrec:'c',qm:['n','Quality management starts on CX 2'],wfm:['q','WEM add-on, or included in CX 3'],analytics:'c',assist:['y','Agent Copilot'],virtual:['y','Native bots; AI tokens metered past the included amount']}},
+      {id:'cx2',name:'CX 2',ann:115,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'y',qm:'y',wfm:['q','WEM add-on, or included in CX 3'],analytics:'c',assist:'y',virtual:['y','AI tokens metered past the included amount']}},
+      {id:'cx3',name:'CX 3',ann:155,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'y',qm:'y',wfm:'y',analytics:'y',assist:'y',virtual:['y','AI tokens metered past the included amount']}},
+      {id:'cx4',name:'CX 4',ann:240,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'y',qm:'y',wfm:'y',analytics:'y',assist:'y',virtual:['y','Largest AI token allowance']}}
+    ]},
+  notes:[
+    {t:'Genesys is a contact center platform. Pair it with a business phone system for the rest of the company.'},
+    {t:'AI features draw from AI Experience tokens; usage beyond the included amount is billed.',when:['assist','virtual']}
+  ],
+  src:[['Genesys Cloud pricing','https://www.genesys.com/pricing']]
+},
+{
+  id:'nice', name:'NiCE CXone', c:'#2B3990', ccOnly:true,
+  cc:{ product:'CXone Mpower',
+    tiers:[
+      {id:'omni',name:'Omnichannel Suite',ann:110,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'n',qm:'n',wfm:'n',analytics:'n',assist:'q',virtual:'q'}},
+      {id:'ess',name:'Essential Suite',ann:135,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'y',qm:'y',wfm:['n','Workforce management starts on Core'],analytics:'n',assist:'q',virtual:'q'}},
+      {id:'core',name:'Core Suite',ann:169,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'y',qm:'y',wfm:'y',analytics:['n','Analytics starts on Complete'],assist:'q',virtual:'q'}},
+      {id:'comp',name:'Complete Suite',ann:209,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'y',qm:'y',wfm:'y',analytics:'y',assist:'q',virtual:'q'}},
+      {id:'ult',name:'Ultimate Suite',ann:249,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'y',qm:'y',wfm:'y',analytics:'y',assist:['y','Copilot included; $0.25 per AI session'],virtual:['y','AI agents included; $0.25 per AI session']}}
+    ]},
+  notes:[
+    {t:'NiCE is a contact center platform. Pair it with a business phone system for the rest of the company.'},
+    {t:'The Ultimate Suite adds $0.25 per AI session on top of the agent price.',when:['assist','virtual']}
+  ],
+  src:[['NiCE CXone pricing','https://www.nice.com/pricing']]
+},
+{
+  id:'five9', name:'Five9', c:'#00A3AD', ccOnly:true,
+  cc:{ product:'Five9',
+    tiers:[
+      {id:'digital',name:'Digital',ann:119,minSeats:50,f:{voice:['n','Digital channels only, no voice'],ivr:'n',omni:'y',dialer:'n',screenrec:'c',qm:'n',wfm:'n',analytics:'n',assist:'n',virtual:'q'}},
+      {id:'core',name:'Core',ann:159,minSeats:50,est:true,f:{ivr:'y',omni:['n','Voice only'],dialer:'y',screenrec:'c',qm:['n','Quality management starts on Premium'],wfm:'n',analytics:'n',assist:'n',virtual:'q'}},
+      {id:'prem',name:'Premium',quote:true,minSeats:50,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'c',qm:['y','Essentials QM'],wfm:['n','Workforce management starts on Optimum'],analytics:'n',assist:'y',virtual:'q'}},
+      {id:'opt',name:'Optimum',quote:true,minSeats:50,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'y',qm:'y',wfm:'y',analytics:['n','Analytics starts on Ultimate'],assist:'y',virtual:'q'}},
+      {id:'ult',name:'Ultimate',quote:true,minSeats:50,f:{ivr:'y',omni:'y',dialer:'y',screenrec:'y',qm:'y',wfm:'y',analytics:'y',assist:'y',virtual:'q'}}
+    ]},
+  notes:[
+    {t:'Five9 is a contact center platform. Pair it with a business phone system for the rest of the company.'},
+    {t:'Five9 prices per concurrent seat with a 50-seat minimum. Usage charges may apply.'},
+    {t:'Core is voice only and Digital has no voice; blending both starts on Premium.',when:['omni']}
+  ],
+  src:[['Five9 pricing','https://www.five9.com/products/pricing']]
+},
+{
+  id:'amazon', name:'Amazon Connect', c:'#E88B00', ccOnly:true,
+  cc:{ product:'Amazon Connect',
+    tiers:[
+      {id:'cust',name:'Pay as you go',usage:0.0402,f:{ivr:'y',omni:['u','Chat, SMS and email billed per message'],dialer:['u','Outbound campaigns billed per minute'],screenrec:'y',qm:'y',wfm:'y',analytics:'y',assist:'y',virtual:'y'}}
+    ]},
+  notes:[
+    {t:'Amazon Connect is a contact center platform. Pair it with a business phone system for the rest of the company.'},
+    {t:'No seat licenses. The estimate is agents times talk minutes times $0.038 a minute plus about $0.0022 a minute for US inbound phone service.'},
+    {t:'Contact flows, integrations and reporting are built in AWS; plan for build and admin skills.'}
+  ],
+  src:[['Amazon Connect pricing','https://aws.amazon.com/connect/pricing/']]
+}
 ];
 
-let scope = 'domestic';
-let tierFilter = 'all';
-let tableRows = [];
+const M365 = {own:{n:'Already owned',p:0},bb:{n:'Business Basic',p:7},bs:{n:'Business Standard',p:14},bp:{n:'Business Premium',p:22},e3:{n:'Microsoft 365 E3',p:39},e5:{n:'Microsoft 365 E5',p:60}};
+const STATUS = {y:'Included',a:'Add-on',q:'Add-on, quoted',u:'Billed by usage',p:'Partner app',n:'Not offered',c:'Confirm with vendor',x:'Uses your phone system'};
+const MAX_LINEUP = 4;
+const DEFAULTS = {v:['dialpad','zoom','teams'],f:['dom','aa'],u:50,ca:0,a:0,mins:4000,b:'ann',m:'own'};
 
-function setScope(s) {
-  scope = s;
-  document.getElementById('tog-dom').classList.toggle('active', s === 'domestic');
-  document.getElementById('tog-int').classList.toggle('active', s === 'international');
-  calc();
+/* ---------- state ---------- */
+let state = loadState();
+let prev = null;
+let lastAction = '';
+
+function loadState(){
+  const s = JSON.parse(JSON.stringify(DEFAULTS));
+  const h = new URLSearchParams(location.hash.slice(1));
+  if(h.has('v')) s.v = h.get('v').split(',').filter(id=>VENDORS.some(x=>x.id===id)).slice(0,MAX_LINEUP);
+  if(h.has('f')) s.f = h.get('f').split(',').filter(k=>FEATURES[k]);
+  ['u','ca','a','mins'].forEach(k=>{ if(h.has(k)){ const n=parseInt(h.get(k),10); if(!isNaN(n)&&n>=0) s[k]=n; } });
+  if(h.get('b')==='mon') s.b='mon';
+  if(h.has('m') && M365[h.get('m')]) s.m=h.get('m');
+  return s;
+}
+function saveState(){
+  const p = new URLSearchParams({v:state.v.join(','),f:state.f.join(','),u:state.u,ca:state.ca,a:state.a,mins:state.mins,b:state.b,m:state.m});
+  history.replaceState(null,'','#'+p.toString());
 }
 
-function setTier(t) {
-  tierFilter = t;
-  ['all', 'entry', 'mid', 'pro', 'enterprise'].forEach(x => {
-    document.getElementById('tog-' + x).classList.toggle('active', x === t);
+/* ---------- pricing engine ---------- */
+function norm(v){
+  if(v===undefined) return {s:'c'};
+  if(Array.isArray(v)){
+    if(typeof v[0]==='number') return {s:'a',add:v[0],note:v[1],sku:v[2]||v[1]};
+    return {s:v[0],note:v[1]};
+  }
+  if(typeof v==='number') return {s:'a',add:v};
+  return {s:v};
+}
+function statusOf(product,tier,k){
+  if(k==='voice') return norm(tier.f && tier.f.voice!==undefined ? tier.f.voice : 'y');
+  const v = (tier.f && tier.f[k]!==undefined) ? tier.f[k] : (product.base ? product.base[k] : undefined);
+  return norm(v);
+}
+const MET = s => s==='y'||s==='a'||s==='q';
+const SCORE = s => s==='y'||s==='a' ? 1 : s==='q' ? 0.9 : s==='u' ? 0.5 : 0;
+
+function rateOf(vendor,product,tier,count,bill){
+  if(tier.quote) return {rate:null};
+  if(tier.usage!==undefined) return {rate:+(state.mins*tier.usage).toFixed(2),usage:true};
+  let ann=tier.ann, mon=tier.mon;
+  if(tier.vol){ tier.vol.forEach(v=>{ if(count>=v.min){ ann=v.ann; mon=v.mon; } }); }
+  if(product.mon==='nce' && mon===undefined) mon=+(ann*1.2).toFixed(2);
+  if(product.mon==='same' && mon===undefined) mon=ann;
+  let rate=ann, fallback=false;
+  if(bill==='mon'){
+    if(tier.annualOnly){ rate=ann; fallback='annualOnly'; }
+    else if(mon!==undefined){ rate=mon; }
+    else { rate=ann; fallback=true; }
+  }
+  if(vendor.id==='teams' && product===vendor.uc && state.m==='e5') rate=Math.max(0,+(rate-(bill==='mon'?12:10)).toFixed(2));
+  return {rate,fallback};
+}
+
+function pickTier(vendor,product,sel,count,bill){
+  let best=null;
+  product.tiers.forEach(t=>{
+    if(t.maxUsers && count>t.maxUsers) return;
+    const r = rateOf(vendor,product,t,count,bill);
+    let met=0; const skus={};
+    sel.forEach(k=>{
+      const st=statusOf(product,t,k);
+      met+=SCORE(st.s);
+      if(st.s==='a') skus[st.sku||k]=st.add;
+    });
+    const addPer = Object.values(skus).reduce((a,b)=>a+b,0);
+    const seats = Math.max(count,t.minSeats||0);
+    const cost = r.rate===null ? Infinity : seats*(r.rate+addPer);
+    const cand={t,r,met,cost,seats,skus};
+    if(!best || met>best.met || (met===best.met && cost<best.cost)) best=cand;
   });
-  renderTable();
+  return best;
 }
 
-function fmt(n) {
-  return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 });
-}
-function fmtd(n) {
-  return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
+function compute(vendor){
+  const bill=state.b;
+  const ucSel = state.f.filter(k=>FEATURES[k].s==='uc');
+  const ccSel = state.f.filter(k=>FEATURES[k].s==='cc');
+  const res={vendor,lines:[],statuses:{},flags:[],quote:false,total:0,uc:null,cc:null};
 
-function calc() {
-  const users = parseInt(document.getElementById('users').value) || 0;
-  const ca = parseInt(document.getElementById('ca').value) || 0;
-  const isMonthly = document.getElementById('billing').value === 'monthly';
-  const isIntl = scope === 'international';
-
-  tableRows = [];
-  PLANS.forEach(prov => {
-    prov.plans.forEach(plan => {
-      if (plan.isQuote) {
-        tableRows.push({ provider: prov.provider, dot: prov.dot, plan, users, ca, isQuote: true, isIntl });
-        return;
+  if(vendor.uc){
+    const pick = pickTier(vendor,vendor.uc,ucSel,state.u,bill);
+    res.uc=pick;
+    if(state.u>0){
+      res.lines.push({label:`${vendor.uc.product} ${pick.t.name}`,calc:pick.r.rate===null?`${state.u} users, quoted`:`${state.u} users at ${money(pick.r.rate,2)}`,amt:pick.cost===Infinity?null:state.u*pick.r.rate});
+      Object.entries(pick.skus).forEach(([sku,p])=>res.lines.push({label:sku,calc:`${state.u} users at ${money(p,2)}`,amt:state.u*p}));
+      if(vendor.id==='teams' && state.m!=='own'){
+        const base=M365[state.m].p*(bill==='mon'?1.2:1);
+        res.lines.push({label:M365[state.m].n,calc:`${state.u} users at ${money(base,2)}`,amt:state.u*base});
       }
-      const rates = isMonthly ? plan.mon : plan.dom;
-      const intlAdd = isIntl ? rates.intlAdd : 0;
-      const monthly = (users * (rates.user + intlAdd)) + (ca * rates.ca);
-      tableRows.push({
-        provider: prov.provider, dot: prov.dot, plan,
-        users, ca, userRate: rates.user, caRate: rates.ca,
-        intlAdd, monthly, annual: monthly * 12,
-        isQuote: false, isIntl
-      });
-    });
-  });
-
-  updateSummary();
-  renderTable();
-}
-
-function updateSummary() {
-  const valid = tableRows.filter(r => !r.isQuote);
-  if (!valid.length) { document.getElementById('summaryGrid').innerHTML = ''; return; }
-  const min = Math.min(...valid.map(r => r.monthly));
-  const max = Math.max(...valid.map(r => r.monthly));
-  const avg = valid.reduce((s, r) => s + r.monthly, 0) / valid.length;
-  const minP = valid.find(r => r.monthly === min);
-  const maxP = valid.find(r => r.monthly === max);
-  const users = parseInt(document.getElementById('users').value) || 0;
-  const ca = parseInt(document.getElementById('ca').value) || 0;
-  document.getElementById('summaryGrid').innerHTML = `
-    <div class="metric">
-      <div class="mlabel">Lowest monthly</div>
-      <div class="mval">${fmt(min)}</div>
-      <div class="msub">${minP.provider} · ${minP.plan.name.split(' ').slice(0, 3).join(' ')}</div>
-    </div>
-    <div class="metric">
-      <div class="mlabel">Highest monthly</div>
-      <div class="mval">${fmt(max)}</div>
-      <div class="msub">${maxP.provider} · ${maxP.plan.name.split(' ').slice(0, 3).join(' ')}</div>
-    </div>
-    <div class="metric">
-      <div class="mlabel">Average across plans</div>
-      <div class="mval">${fmt(Math.round(avg))}</div>
-      <div class="msub">${valid.length} named plans</div>
-    </div>
-    <div class="metric">
-      <div class="mlabel">Total price range</div>
-      <div class="mval">${fmt(min)} – ${fmt(max)}</div>
-      <div class="msub">${users} users · ${ca} CA phones</div>
-    </div>
-  `;
-}
-
-function renderTable() {
-  const sortBy = document.getElementById('sortBy').value;
-  let rows = tierFilter === 'all' ? [...tableRows] : tableRows.filter(r => r.plan.tier === tierFilter);
-
-  if (sortBy === 'price_asc') {
-    rows.sort((a, b) => {
-      if (a.isQuote && !b.isQuote) return 1;
-      if (!a.isQuote && b.isQuote) return -1;
-      if (a.isQuote && b.isQuote) return 0;
-      return a.monthly - b.monthly;
-    });
-  } else if (sortBy === 'price_desc') {
-    rows.sort((a, b) => {
-      if (a.isQuote && !b.isQuote) return -1;
-      if (!a.isQuote && b.isQuote) return 1;
-      if (a.isQuote && b.isQuote) return 0;
-      return b.monthly - a.monthly;
-    });
-  }
-
-  const tb = {
-    entry: '<span class="tier-badge t-entry">Entry</span>',
-    mid:   '<span class="tier-badge t-mid">Mid</span>',
-    pro:   '<span class="tier-badge t-pro">Pro</span>',
-    enterprise: '<span class="tier-badge t-ent">Enterprise</span>'
-  };
-
-  if (!rows.length) {
-    document.getElementById('tableBody').innerHTML = '<tr><td colspan="9" class="empty-state">No plans match the current filter.</td></tr>';
-    return;
-  }
-
-  const html = rows.map(r => {
-    const intlCell = r.isIntl && !r.isQuote
-      ? (r.intlAdd > 0 ? `+${fmtd(r.intlAdd)}/user` : '<span style="color:var(--success-text)">Included</span>')
-      : '<span style="color:var(--text-tertiary)">n/a</span>';
-
-    if (r.isQuote) {
-      return `<tr>
-        <td>
-          <div class="provider-name"><span class="dot" style="background:${r.dot}"></span>${r.provider}</div>
-          <div class="plan-name">${r.plan.name}</div>
-        </td>
-        <td>${tb[r.plan.tier] || ''}</td>
-        <td colspan="3" style="color:var(--text-tertiary);font-size:12px">Quote required — contact sales</td>
-        <td colspan="2" style="color:var(--text-tertiary)">—</td>
-        <td class="inclusions-cell">${r.plan.inclusions}</td>
-        <td><a href="${r.plan.src}" class="src-link" target="_blank" rel="noopener">${r.plan.srcLabel}</a></td>
-      </tr>`;
     }
+    if(pick.r.rate===null && state.u>0) res.quote=true;
+    if(pick.r.fallback===true) res.flags.push(`${pick.t.name} has no published month-to-month price, so the annual rate is shown.`);
+    if(pick.t.est) res.flags.push(`${vendor.uc.product} ${pick.t.name} is an estimate based on the last published price.`);
+    if(pick.t.minUsers && state.u<pick.t.minUsers) res.flags.push(`${pick.t.name} starts at ${pick.t.minUsers} users.`);
+    ucSel.forEach(k=>res.statuses[k]=statusOf(vendor.uc,pick.t,k));
+    if(state.ca>0){
+      let caRate, label, calcNote;
+      if(vendor.ca){ caRate=vendor.ca.ann*(bill==='mon'?1.2:1); label=vendor.ca.label; calcNote=vendor.ca.note; }
+      else { const low=vendor.uc.tiers.find(t=>!t.quote&&!(t.maxUsers&&state.u>t.maxUsers)); caRate=rateOf(vendor,vendor.uc,low,state.u,bill).rate; label=`Common area phones on ${low.name}`; calcNote='Priced at the entry user rate; a dedicated common area license may cost less'; }
+      res.lines.push({label,calc:`${state.ca} phones at ${money(caRate,2)}. ${calcNote}`,amt:state.ca*caRate});
+    }
+  } else {
+    ucSel.forEach(k=>res.statuses[k]={s:'x'});
+  }
 
-    return `<tr>
-      <td>
-        <div class="provider-name"><span class="dot" style="background:${r.dot}"></span>${r.provider}</div>
-        <div class="plan-name">${r.plan.name}</div>
-      </td>
-      <td>${tb[r.plan.tier] || ''}</td>
-      <td class="price-cell">
-        ${fmtd(r.userRate)}/user${r.isIntl && r.intlAdd > 0 ? '<span class="badge-sm badge-intl">+intl</span>' : ''}
-      </td>
-      <td class="price-cell">${fmtd(r.caRate)}/phone<span class="badge-sm badge-ca">CA</span></td>
-      <td>${intlCell}</td>
-      <td class="total-cell">${fmt(Math.round(r.monthly))}/mo</td>
-      <td style="font-weight:500;color:var(--text-secondary)">${fmt(Math.round(r.annual))}/yr</td>
-      <td class="inclusions-cell">${r.plan.inclusions}</td>
-      <td><a href="${r.plan.src}" class="src-link" target="_blank" rel="noopener">${r.plan.srcLabel}</a></td>
-    </tr>`;
-  }).join('');
+  if(vendor.cc && (state.a>0 || ccSel.length)){
+    const pick = pickTier(vendor,vendor.cc,['voice',...ccSel],Math.max(state.a,0),bill);
+    res.cc=pick;
+    if(state.a>0){
+      const seats=pick.seats;
+      const calc = pick.r.rate===null ? `${seats} agents, quoted` : pick.r.usage ? `${state.a} agents, ${num(state.mins)} minutes each at $0.0402` : `${seats} agents at ${money(pick.r.rate,2)}`;
+      res.lines.push({label:`${vendor.cc.product===pick.t.name?pick.t.name:vendor.cc.product+' '+pick.t.name}`,calc,amt:pick.r.rate===null?null:seats*pick.r.rate});
+      Object.entries(pick.skus).forEach(([sku,p])=>res.lines.push({label:sku,calc:`${seats} agents at ${money(p,2)}`,amt:seats*p}));
+      if(pick.r.rate===null) res.quote=true;
+      if(pick.t.minSeats && state.a<pick.t.minSeats) res.flags.push(`Priced at the ${pick.t.minSeats}-seat minimum.`);
+    }
+    if(pick.r.fallback===true) res.flags.push(`${pick.t.name} has no published month-to-month price, so the annual rate is shown.`);
+    if(pick.r.fallback==='annualOnly') res.flags.push(`${pick.t.name} is sold on annual terms only.`);
+    if(pick.t.est) res.flags.push(`${pick.t.name} is an estimate based on the last published or reported price.`);
+    ccSel.forEach(k=>res.statuses[k]=statusOf(vendor.cc,pick.t,k));
+  } else if(ccSel.length){
+    ccSel.forEach(k=>res.statuses[k]={s:'n'});
+  }
 
-  document.getElementById('tableBody').innerHTML = html;
+  res.total = res.lines.reduce((a,l)=>a+(l.amt||0),0);
+  res.met = state.f.filter(k=>MET(res.statuses[k]&&res.statuses[k].s)).length;
+  res.usage = state.f.filter(k=>res.statuses[k]&&res.statuses[k].s==='u').length;
+  return res;
 }
 
-calc();
+/* ---------- formatting ---------- */
+function money(n,dec){ return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0}); }
+function num(n){ return Number(n).toLocaleString('en-US'); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function pillText(st){ return st.s==='a' ? `Add-on ${money(st.add)}/mo` : STATUS[st.s]; }
+
+/* ---------- render: controls ---------- */
+const $ = id => document.getElementById(id);
+
+function renderChips(){
+  const wrap=$('vendorChips');
+  wrap.querySelectorAll('.vchip').forEach(n=>n.remove());
+  VENDORS.forEach(v=>{
+    const on=state.v.includes(v.id);
+    const b=document.createElement('button');
+    b.type='button'; b.className='vchip'; b.style.setProperty('--c',v.c);
+    b.setAttribute('aria-pressed',on);
+    b.disabled = !on && state.v.length>=MAX_LINEUP;
+    b.innerHTML=`<span class="sw" aria-hidden="true"></span>${esc(v.name)}`;
+    b.onclick=()=>{
+      if(on) state.v=state.v.filter(x=>x!==v.id); else state.v.push(v.id);
+      lastAction=''; prev=null; update();
+    };
+    wrap.appendChild(b);
+  });
+  $('lineupHint').textContent = state.v.length>=MAX_LINEUP ? `Showing ${MAX_LINEUP} platforms. Remove one to add another.` : `Pick up to ${MAX_LINEUP} platforms.`;
+}
+
+function renderFeatures(){
+  const wrap=$('featureGroups'); wrap.innerHTML='';
+  GROUPS.forEach(([g,title])=>{
+    const sec=document.createElement('div'); sec.className='group';
+    sec.innerHTML=`<h3>${title}</h3>`;
+    if(g==='cc' && state.a===0 && state.f.some(k=>FEATURES[k].g==='cc')){
+      sec.insertAdjacentHTML('beforeend','<p class="nudge">Enter the number of agents to price these.</p>');
+    }
+    const keys=document.createElement('div'); keys.className='keys';
+    Object.entries(FEATURES).filter(([,f])=>f.g===g).forEach(([k,f])=>{
+      const on=state.f.includes(k);
+      const b=document.createElement('button');
+      b.type='button'; b.className='key'; b.setAttribute('aria-pressed',on);
+      b.innerHTML=`<span class="lamp" aria-hidden="true"></span><span>${esc(f.label)}</span>`;
+      b.onclick=()=>{
+        if(on) state.f=state.f.filter(x=>x!==k); else state.f.push(k);
+        lastAction = `${f.label} ${on?'removed':'added'}`;
+        update();
+      };
+      keys.appendChild(b);
+    });
+    sec.appendChild(keys); wrap.appendChild(sec);
+  });
+}
+
+function syncInputs(){
+  $('users').value=state.u; $('ca').value=state.ca; $('agents').value=state.a; $('mins').value=state.mins; $('m365').value=state.m;
+  $('m365Wrap').hidden = !state.v.includes('teams');
+  $('minsWrap').hidden = !state.v.includes('amazon');
+  document.querySelectorAll('[data-bill]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bill===state.b));
+}
+
+/* ---------- render: results ---------- */
+function totalText(r){
+  if(r.quote) return r.total>0 ? `${money(r.total)} plus quote` : 'Quote';
+  return money(r.total);
+}
+
+function renderRace(results){
+  const max=Math.max(1,...results.map(r=>r.total));
+  const priced=results.filter(r=>!r.quote && r.total>0);
+  const low=priced.length>1 ? priced.reduce((a,b)=>b.total<a.total?b:a) : null;
+  const term = state.b==='ann'?'annual term':'month-to-month';
+  let html=`<h2>Estimated monthly cost<span>${num(state.u)} users, ${num(state.ca)} common area phones, ${num(state.a)} agents, ${term}</span></h2>`;
+  if(!results.length){ $('race').innerHTML=html+'<p class="empty-cols">Pick at least one platform above.</p>'; return; }
+  results.forEach(r=>{
+    const w = r.total/max*100;
+    html+=`<div class="bar-row${r===low?' low':''}" style="--c:${r.vendor.c}">
+      <div class="bar-name">${esc(r.vendor.name)}</div>
+      <div class="bar-track" aria-hidden="true"><div class="bar-fill${r.quote?' quote':''}" data-w="${r.quote&&!r.total?12:w}"></div></div>
+      <div class="bar-val num">${totalText(r)}${r===low?'<small>Lowest</small>':''}</div>
+    </div>`;
+  });
+  $('race').innerHTML=html;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll('.bar-fill').forEach((el,i)=>{ el.style.width = el.dataset.w+'%'; });
+  }));
+}
+
+function renderChanges(results){
+  const box=$('changes');
+  if(!prev || !lastAction){ box.innerHTML=''; return; }
+  const items=[];
+  results.forEach(r=>{
+    const p=prev[r.vendor.id]; if(!p) return;
+    const parts=[];
+    const ucNow=r.uc&&r.uc.t.name, ccNow=r.cc&&r.cc.t.name;
+    if(p.uc && ucNow && p.uc!==ucNow) parts.push(`phone plan moves from ${p.uc} to ${ucNow}`);
+    if(p.cc && ccNow && p.cc!==ccNow) parts.push(`contact center moves from ${p.cc} to ${ccNow}`);
+    const d=r.total-p.total;
+    const gained=r.met-p.met;
+    if(!parts.length && Math.abs(d)<0.5){
+      if(lastAction.endsWith('added')){
+        const st=Object.entries(r.statuses).find(([k])=>FEATURES[k].label+' added'===lastAction);
+        if(st){ parts.push(`${pillText(st[1]).toLowerCase()} on the current plan`); }
+      }
+    }
+    if(!parts.length && Math.abs(d)<0.5) return;
+    const delta = Math.abs(d)>=0.5 ? ` <span class="${d>0?'up':'down'}">${d>0?'+':'-'}${money(Math.abs(d))} a month</span>` : '';
+    items.push(`<li style="--c:${r.vendor.c}"><span class="dot" aria-hidden="true"></span><span><b>${esc(r.vendor.name)}</b>: ${parts.length?parts.join(', '):'price changes'}${delta}</span></li>`);
+  });
+  if(!items.length){ box.innerHTML=`<h2>${esc(lastAction)}</h2><ul><li>No plan or price changes.</li></ul>`; }
+  else box.innerHTML=`<h2>${esc(lastAction)}</h2><ul>${items.join('')}</ul>`;
+  box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+}
+
+function renderCols(results){
+  const wrap=$('cols');
+  wrap.style.setProperty('--n',Math.max(1,results.length));
+  if(!results.length){ wrap.innerHTML=''; return; }
+  wrap.innerHTML = results.map(r=>{
+    const v=r.vendor, p=prev&&prev[v.id];
+    const planRow=(label,pick,old)=>{
+      if(!pick) return '';
+      const tags=[pick.t.est?'<span class="tag">Estimate</span>':'',pick.t.quote?'<span class="tag">Quoted</span>':''].join('');
+      return `<div class="plan${old&&old!==pick.t.name?' changed':''}">${label} <b>${esc(pick.t.name)}</b>${tags}</div>`;
+    };
+    const plans = (v.uc?planRow(`${esc(v.uc.product)}:`,r.uc,p&&p.uc):`<div class="plan">Contact center platform only</div>`)
+      + (r.cc?planRow(`${esc(v.cc.product===r.cc.t.name?'Contact center':v.cc.product)}:`,r.cc,p&&p.cc):'');
+    const perUser = state.u>0 && v.uc && !r.quote ? `${money((r.total)/(state.u+state.a||1),2)} per seat each month` : '';
+    const sub = r.quote ? 'Part of this is quoted by the vendor' : `${money(r.total*12)} a year${perUser?'<br>'+perUser:''}`;
+    const sel=state.f;
+    const meter = sel.map(k=>{const s=r.statuses[k]&&r.statuses[k].s; return `<i class="${s==='y'||s==='a'?'on':(s==='q'||s==='u')?'part':''}"></i>`;}).join('');
+    const reqs = sel.length ? sel.map(k=>{
+      const st=r.statuses[k]||{s:'c'};
+      return `<li><span>${esc(FEATURES[k].label)}</span><span class="pill s-${st.s}">${esc(pillText(st))}</span>${st.note?`<span class="why">${esc(st.note)}</span>`:''}</li>`;
+    }).join('') : '<li class="empty">Choose needs on the left to see how this platform covers them.</li>';
+    const lines = r.lines.length ? `<table class="lines">${r.lines.map(l=>`<tr><td>${esc(l.label)}<span class="calc">${esc(l.calc)}</span></td><td class="num">${l.amt===null?'Quote':money(l.amt)}</td></tr>`).join('')}</table>` : '<p>Nothing to price yet.</p>';
+    const ccOn = state.a>0 || sel.some(k=>FEATURES[k].s==='cc');
+    const notes = (v.notes||[]).filter(n=>{
+      if(n.cc && !ccOn) return false;
+      if(n.bill && n.bill!==state.b) return false;
+      if(n.minUsers && state.u<n.minUsers) return false;
+      if(n.tier && !(r.uc && r.uc.t.id===n.tier)) return false;
+      if(n.when) return n.when.some(k=>sel.includes(k));
+      return true;
+    }).map(n=>`<li class="${n.when?'hit':''}">${esc(n.t)}</li>`);
+    const flags = r.flags.map(f=>`<li class="hit">${esc(f)}</li>`);
+    const know = notes.concat(flags);
+    return `<article class="col" style="--c:${v.c}" aria-label="${esc(v.name)}">
+      <div class="col-head"><h3>${esc(v.name)}</h3><div class="plans">${plans}</div></div>
+      <div class="price"><div class="big num" data-to="${r.total}" data-from="${p?p.total:r.total}" data-quote="${r.quote?1:0}">${totalText(r)}</div>${r.quote&&!r.total?'':'<div class="sub num">'+(r.quote?'':'<span class="vh">Monthly. </span>')+sub+'</div>'}</div>
+      <div class="fit">${sel.length?`Covers ${r.met} of ${sel.length} needs${r.usage?`, ${r.usage} more billed by usage`:''}`:'No needs selected'}<div class="meter" aria-hidden="true">${meter}</div></div>
+      <ul class="reqs">${reqs}</ul>
+      <details class="cost"><summary>Cost breakdown</summary>${lines}</details>
+      ${know.length?`<div class="know"><h4>Things to know</h4><ul>${know.join('')}</ul></div>`:''}
+    </article>`;
+  }).join('');
+  animateTotals();
+}
+
+function animateTotals(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.big[data-to]').forEach(el=>{
+    const to=+el.dataset.to, from=+el.dataset.from, q=el.dataset.quote==='1';
+    if(reduce || from===to) return;
+    const t0=performance.now(), dur=450;
+    const step=now=>{
+      const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3);
+      const val=from+(to-from)*e;
+      el.textContent = q ? (val>0?`${money(val)} plus quote`:'Quote') : money(val);
+      if(k<1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function renderSources(){
+  $('sources').innerHTML = VENDORS.map(v=>`<div><b>${esc(v.name)}</b>${v.src.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div>`).join('');
+}
+
+function update(){
+  saveState();
+  renderChips(); renderFeatures(); syncInputs();
+  const results = state.v.map(id=>compute(VENDORS.find(v=>v.id===id)));
+  renderRace(results);
+  renderChanges(results);
+  renderCols(results);
+  prev = {};
+  results.forEach(r=>prev[r.vendor.id]={uc:r.uc&&r.uc.t.name,cc:r.cc&&r.cc.t.name,total:r.total,met:r.met});
+}
+
+/* ---------- events ---------- */
+[['users','u','Users'],['ca','ca','Common area phones'],['agents','a','Agents'],['mins','mins','Talk minutes']].forEach(([id,key,label])=>{
+  $(id).addEventListener('input',e=>{
+    const n=parseInt(e.target.value,10);
+    state[key]= isNaN(n)||n<0 ? 0 : n;
+    lastAction=`${label} set to ${num(state[key])}`;
+    update();
+    const el=$(id); el.focus(); const len=String(el.value).length; try{el.setSelectionRange(len,len);}catch(_){}
+  });
+});
+$('m365').addEventListener('change',e=>{ state.m=e.target.value; lastAction=`Microsoft 365 license: ${M365[state.m].n}`; update(); });
+document.querySelectorAll('[data-bill]').forEach(b=>b.addEventListener('click',()=>{
+  state.b=b.dataset.bill; lastAction= state.b==='ann'?'Annual term':'Month-to-month term'; update();
+}));
+$('reset').addEventListener('click',()=>{ state=JSON.parse(JSON.stringify(DEFAULTS)); prev=null; lastAction=''; update(); toast('Back to the starting view'); });
+$('copyLink').addEventListener('click',async()=>{
+  try{ await navigator.clipboard.writeText(location.href); toast('Link copied'); }
+  catch(_){ toast('Copy the address bar to share this view'); }
+});
+let toastT;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1800); }
+
+renderSources();
+update();
 </script>
 </body>
 </html>
